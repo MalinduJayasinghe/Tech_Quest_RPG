@@ -168,7 +168,6 @@ test('completing a lesson checks in quests linked to it', async () => {
 
   assert.equal(last.completedQuests.length, 1)
   assert.equal(last.completedQuests[0].completedToday, true)
-  // challenges + lesson bonus + the hard quest (35 XP)
   assert.equal(user.xp, lesson1.challenges.length * 10 + lesson1.xpBonus + 35)
 })
 

@@ -1,0 +1,40 @@
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS / editors
+.DS_Store
+*.pem
+.idea/
+
+# local env files
+.env
+.env*.local
+
+# typescript
+*.tsbuildinfo
+
+# build output
+*.apk
+*.aab

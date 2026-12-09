@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { KeyboardAvoidingView, Platform, View } from 'react-native'
+import { KeyboardAvoidingView, View } from 'react-native'
 import { Link } from 'expo-router'
 import { AuthHeader } from '@/components/ui/AuthHeader'
 import { Banner } from '@/components/ui/Banner'
@@ -30,42 +30,42 @@ export default function LoginScreen() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Screen contentStyle={{ justifyContent: 'center', flexGrow: 1 }}>
-        <AuthHeader subtitle="Sign in to continue your quest" />
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+        <Screen contentStyle={{ justifyContent: 'center', flexGrow: 1 }}>
+          <AuthHeader subtitle="Sign in to continue your quest" />
 
-        {error && !error.fieldErrors ? <Banner message={error.message} /> : null}
+          {error && !error.fieldErrors ? <Banner message={error.message} /> : null}
 
-        <TextField
-          label="Email"
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          autoComplete="email"
-          keyboardType="email-address"
-          error={localErrors.email ?? error?.fieldErrors?.email}
-        />
-        <TextField
-          label="Password"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          autoComplete="current-password"
-          onSubmitEditing={submit}
-          error={localErrors.password ?? error?.fieldErrors?.password}
-        />
+          <TextField
+              label="Email"
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              autoComplete="email"
+              keyboardType="email-address"
+              error={localErrors.email ?? error?.fieldErrors?.email}
+          />
+          <TextField
+              label="Password"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              autoComplete="current-password"
+              onSubmitEditing={submit}
+              error={localErrors.password ?? error?.fieldErrors?.password}
+          />
 
-        <Button title="Sign in" onPress={submit} loading={submitting} variant="gold" />
+          <Button title="Sign in" onPress={submit} loading={submitting} variant="gold" />
 
-        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
-          <AppText variant="caption">New adventurer?</AppText>
-          <Link href="/register" replace>
-            <AppText variant="caption" color={Colors.violetSoft} style={{ fontWeight: '700' }}>
-              Create an account
-            </AppText>
-          </Link>
-        </View>
-      </Screen>
-    </KeyboardAvoidingView>
+          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
+            <AppText variant="caption">New adventurer?</AppText>
+            <Link href="/register" replace>
+              <AppText variant="caption" color={Colors.violetSoft} style={{ fontWeight: '700' }}>
+                Create an account
+              </AppText>
+            </Link>
+          </View>
+        </Screen>
+      </KeyboardAvoidingView>
   )
 }

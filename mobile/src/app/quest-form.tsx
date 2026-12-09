@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Alert, KeyboardAvoidingView, Platform, View } from 'react-native'
+import { Alert, KeyboardAvoidingView, View } from 'react-native'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { AppText } from '@/components/ui/AppText'
 import { Banner } from '@/components/ui/Banner'
@@ -48,11 +48,11 @@ export default function QuestFormScreen() {
 
   if (editing && !quest) {
     return questsLoaded ? (
-      <Screen>
-        <ErrorState message="This quest no longer exists." onRetry={() => router.back()} />
-      </Screen>
+        <Screen>
+          <ErrorState message="This quest no longer exists." onRetry={() => router.back()} />
+        </Screen>
     ) : (
-      <LoadingView />
+        <LoadingView />
     )
   }
 
@@ -94,71 +94,71 @@ export default function QuestFormScreen() {
   const fieldErrors = saveError?.fieldErrors
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Screen>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <AppText variant="title">{editing ? 'Edit quest' : 'New quest'}</AppText>
-          <Button title="Cancel" variant="ghost" onPress={() => router.back()} />
-        </View>
-
-        {saveError && !fieldErrors ? <Banner message={saveError.message} /> : null}
-
-        <TextField
-          label="Quest name"
-          value={title}
-          onChangeText={setTitle}
-          placeholder="e.g. Solve one loop challenge"
-          maxLength={80}
-          error={localErrors.title ?? fieldErrors?.title}
-        />
-        <TextField
-          label="Notes (optional)"
-          value={notes}
-          onChangeText={setNotes}
-          placeholder="Why it matters, or how you will do it"
-          multiline
-          maxLength={300}
-          style={{ minHeight: 84, textAlignVertical: 'top' }}
-          error={fieldErrors?.notes}
-        />
-
-        <View style={{ gap: 8 }}>
-          <AppText variant="caption">Difficulty</AppText>
-          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-            {DIFFICULTIES.map((d) => (
-              <Chip key={d.value} label={`${d.label} · ${d.xp} XP`} selected={difficulty === d.value} onPress={() => setDifficulty(d.value)} />
-            ))}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+        <Screen>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <AppText variant="title">{editing ? 'Edit quest' : 'New quest'}</AppText>
+            <Button title="Cancel" variant="ghost" onPress={() => router.back()} />
           </View>
-        </View>
 
-        <View style={{ gap: 8 }}>
-          <AppText variant="caption">Repeat on</AppText>
-          <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
-            {WEEKDAYS.map((d) => (
-              <Chip key={d.value} label={d.label} selected={repeatDays.includes(d.value)} onPress={() => toggleDay(d.value)} />
-            ))}
+          {saveError && !fieldErrors ? <Banner message={saveError.message} /> : null}
+
+          <TextField
+              label="Quest name"
+              value={title}
+              onChangeText={setTitle}
+              placeholder="e.g. Solve one loop challenge"
+              maxLength={80}
+              error={localErrors.title ?? fieldErrors?.title}
+          />
+          <TextField
+              label="Notes (optional)"
+              value={notes}
+              onChangeText={setNotes}
+              placeholder="Why it matters, or how you will do it"
+              multiline
+              maxLength={300}
+              style={{ minHeight: 84, textAlignVertical: 'top' }}
+              error={fieldErrors?.notes}
+          />
+
+          <View style={{ gap: 8 }}>
+            <AppText variant="caption">Difficulty</AppText>
+            <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+              {DIFFICULTIES.map((d) => (
+                  <Chip key={d.value} label={`${d.label} · ${d.xp} XP`} selected={difficulty === d.value} onPress={() => setDifficulty(d.value)} />
+              ))}
+            </View>
           </View>
-          {localErrors.repeatDays ?? fieldErrors?.repeatDays ? (
-            <AppText variant="caption" color={Colors.ember}>
-              {localErrors.repeatDays ?? fieldErrors?.repeatDays}
-            </AppText>
-          ) : null}
-        </View>
 
-        <View style={{ gap: 8 }}>
-          <AppText variant="caption">Link a lesson (optional)</AppText>
-          <AppText variant="caption">Finishing the lesson checks this quest in for the day.</AppText>
-          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-            <Chip label="None" selected={lessonId === null} onPress={() => setLessonId(null)} />
-            {lessons.map((lesson) => (
-              <Chip key={lesson.id} label={`${lesson.order}. ${lesson.title}`} selected={lessonId === lesson.id} onPress={() => setLessonId(lesson.id)} />
-            ))}
+          <View style={{ gap: 8 }}>
+            <AppText variant="caption">Repeat on</AppText>
+            <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
+              {WEEKDAYS.map((d) => (
+                  <Chip key={d.value} label={d.label} selected={repeatDays.includes(d.value)} onPress={() => toggleDay(d.value)} />
+              ))}
+            </View>
+            {localErrors.repeatDays ?? fieldErrors?.repeatDays ? (
+                <AppText variant="caption" color={Colors.ember}>
+                  {localErrors.repeatDays ?? fieldErrors?.repeatDays}
+                </AppText>
+            ) : null}
           </View>
-        </View>
 
-        <Button title={editing ? 'Save changes' : 'Create quest'} variant="gold" onPress={save} loading={saving} />
-        {editing ? <Button title="Delete quest" variant="danger" onPress={confirmDelete} disabled={saving} /> : null}
-      </Screen>
-    </KeyboardAvoidingView>
+          <View style={{ gap: 8 }}>
+            <AppText variant="caption">Link a lesson (optional)</AppText>
+            <AppText variant="caption">Finishing the lesson checks this quest in for the day.</AppText>
+            <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+              <Chip label="None" selected={lessonId === null} onPress={() => setLessonId(null)} />
+              {lessons.map((lesson) => (
+                  <Chip key={lesson.id} label={`${lesson.order}. ${lesson.title}`} selected={lessonId === lesson.id} onPress={() => setLessonId(lesson.id)} />
+              ))}
+            </View>
+          </View>
+
+          <Button title={editing ? 'Save changes' : 'Create quest'} variant="gold" onPress={save} loading={saving} />
+          {editing ? <Button title="Delete quest" variant="danger" onPress={confirmDelete} disabled={saving} /> : null}
+        </Screen>
+      </KeyboardAvoidingView>
   )
 }

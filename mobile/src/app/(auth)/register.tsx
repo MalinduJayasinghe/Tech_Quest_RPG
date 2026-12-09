@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { KeyboardAvoidingView, Platform, View } from 'react-native'
+import { KeyboardAvoidingView, View } from 'react-native'
 import { Link } from 'expo-router'
 import { AuthHeader } from '@/components/ui/AuthHeader'
 import { Banner } from '@/components/ui/Banner'
@@ -38,51 +38,51 @@ export default function RegisterScreen() {
   const server = error?.fieldErrors
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Screen contentStyle={{ justifyContent: 'center', flexGrow: 1 }}>
-        <AuthHeader subtitle="Create your hero and start your streak" />
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+        <Screen contentStyle={{ justifyContent: 'center', flexGrow: 1 }}>
+          <AuthHeader subtitle="Create your hero and start your streak" />
 
-        {error && !error.fieldErrors ? <Banner message={error.message} /> : null}
+          {error && !error.fieldErrors ? <Banner message={error.message} /> : null}
 
-        <TextField label="Hero name" value={name} onChangeText={setName} autoComplete="name" error={localErrors.name ?? server?.name} />
-        <TextField
-          label="Email"
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          autoComplete="email"
-          keyboardType="email-address"
-          error={localErrors.email ?? server?.email}
-        />
-        <TextField
-          label="Password"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          autoComplete="new-password"
-          error={localErrors.password ?? server?.password}
-        />
-        <TextField
-          label="Confirm password"
-          value={confirm}
-          onChangeText={setConfirm}
-          secureTextEntry
-          autoComplete="new-password"
-          onSubmitEditing={submit}
-          error={localErrors.confirm}
-        />
+          <TextField label="Hero name" value={name} onChangeText={setName} autoComplete="name" error={localErrors.name ?? server?.name} />
+          <TextField
+              label="Email"
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              autoComplete="email"
+              keyboardType="email-address"
+              error={localErrors.email ?? server?.email}
+          />
+          <TextField
+              label="Password"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              autoComplete="new-password"
+              error={localErrors.password ?? server?.password}
+          />
+          <TextField
+              label="Confirm password"
+              value={confirm}
+              onChangeText={setConfirm}
+              secureTextEntry
+              autoComplete="new-password"
+              onSubmitEditing={submit}
+              error={localErrors.confirm}
+          />
 
-        <Button title="Create account" onPress={submit} loading={submitting} variant="gold" />
+          <Button title="Create account" onPress={submit} loading={submitting} variant="gold" />
 
-        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
-          <AppText variant="caption">Already have a hero?</AppText>
-          <Link href="/login" replace>
-            <AppText variant="caption" color={Colors.violetSoft} style={{ fontWeight: '700' }}>
-              Sign in
-            </AppText>
-          </Link>
-        </View>
-      </Screen>
-    </KeyboardAvoidingView>
+          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
+            <AppText variant="caption">Already have a hero?</AppText>
+            <Link href="/login" replace>
+              <AppText variant="caption" color={Colors.violetSoft} style={{ fontWeight: '700' }}>
+                Sign in
+              </AppText>
+            </Link>
+          </View>
+        </Screen>
+      </KeyboardAvoidingView>
   )
 }

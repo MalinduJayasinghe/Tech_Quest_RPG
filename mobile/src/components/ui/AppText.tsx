@@ -1,4 +1,4 @@
-import { Text, type TextProps, type TextStyle } from 'react-native'
+import { StyleSheet, Text, type TextProps, type TextStyle } from 'react-native'
 import { Colors, Fonts } from '@/constants/theme'
 
 type Variant = 'title' | 'heading' | 'subheading' | 'body' | 'caption' | 'mono'
@@ -17,7 +17,15 @@ interface Props extends TextProps {
   color?: string
 }
 
+function fittedLineHeight(variant: Variant, style: TextProps['style']): number | undefined {
+  const custom = StyleSheet.flatten(style) as TextStyle | undefined
+  if (!custom?.fontSize || custom.lineHeight !== undefined) return undefined
+  const needed = Math.ceil(custom.fontSize * 1.3)
+  return needed > (variants[variant].lineHeight ?? 0) ? needed : undefined
+}
+
 export function AppText({ variant = 'body', color, style, ...rest }: Props) {
   const defaultColor = variant === 'caption' ? Colors.textMuted : Colors.text
-  return <Text {...rest} style={[{ color: color ?? defaultColor }, variants[variant], style]} />
+  const lineHeight = fittedLineHeight(variant, style)
+  return <Text {...rest} style={[{ color: color ?? defaultColor }, variants[variant], lineHeight ? { lineHeight } : null, style]} />
 }

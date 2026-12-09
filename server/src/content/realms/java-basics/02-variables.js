@@ -1,5 +1,5 @@
 module.exports = {
-  title: 'Variables & Data Types',
+  title: 'Backpack Basics: Variables & Data Types',
   summary: 'Store values in named boxes with the right type.',
   sections: [
     {

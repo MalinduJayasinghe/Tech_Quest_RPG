@@ -1,5 +1,5 @@
 module.exports = {
-  title: 'Hello, World',
+  title: 'Awakening: Hello, World',
   summary: 'Write and read your first Java program.',
   sections: [
     {

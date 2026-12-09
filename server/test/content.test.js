@@ -39,3 +39,19 @@ test('every challenge has a unique id within its lesson', () => {
     assert.equal(new Set(ids).size, ids.length, lesson.id)
   }
 })
+
+test('the course is split into Basics, Intermediate and Advanced realms, in that order', () => {
+  assert.deepEqual(realms.map((r) => r.id), ['java-basics', 'java-intermediate', 'java-advanced'])
+})
+
+test('every lesson has at least five challenges and more than one challenge type', () => {
+  for (const lesson of lessons.values()) {
+    assert.ok(lesson.challenges.length >= 5, `${lesson.id} has ${lesson.challenges.length} challenges`)
+    assert.ok(new Set(lesson.challenges.map((c) => c.type)).size >= 2, `${lesson.id} uses one challenge type only`)
+  }
+})
+
+test('lesson titles are unique so the map is easy to read', () => {
+  const titles = [...lessons.values()].map((l) => l.title)
+  assert.equal(new Set(titles).size, titles.length)
+})

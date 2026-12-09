@@ -1,5 +1,5 @@
 module.exports = {
-  title: 'Operators & Expressions',
+  title: 'Rune Math: Operators & Expressions',
   summary: 'Do math, join text, and watch out for integer division.',
   sections: [
     {

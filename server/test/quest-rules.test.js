@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 const { isDue, questStreak, recentDays, ALL_DAYS, XP_BY_DIFFICULTY } = require('../src/services/questRules')
 const { dayOfWeek } = require('../src/utils/date')
 
-const TODAY = '2026-12-05'
+const TODAY = '2026-11-21'
 
 test('dayOfWeek maps dates to 0-6 (Sunday first)', () => {
   assert.equal(dayOfWeek('2026-11-21'), 6)

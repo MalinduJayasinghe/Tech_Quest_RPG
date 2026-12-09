@@ -11,20 +11,33 @@ function findLesson(lessonId) {
   return lesson
 }
 
+async function isCompleted(userId, lessonId) {
+  return Boolean(await Progress.exists({ user: userId, lessonId, completed: true }))
+}
+
+
 async function assertUnlocked(userId, lesson) {
-  if (lesson.order === 1) return
-  const realm = getContent().realms.find((r) => r.id === lesson.realmId)
-  const previous = realm.lessons[lesson.order - 2]
-  const done = await Progress.exists({ user: userId, lessonId: previous.id, completed: true })
-  if (!done) throw forbidden('Finish the previous lesson to unlock this one')
+  const { realms } = getContent()
+  const realmIndex = realms.findIndex((r) => r.id === lesson.realmId)
+  const previous = realms[realmIndex].lessons[lesson.order - 2]
+  if (previous) {
+    if (!(await isCompleted(userId, previous.id))) throw forbidden('Finish the previous lesson to unlock this one')
+    return
+  }
+
+  const previousRealm = realms[realmIndex - 1]
+  if (!previousRealm) return
+  const done = await Promise.all(previousRealm.lessons.map((l) => isCompleted(userId, l.id)))
+  if (!done.every(Boolean)) throw forbidden(`Finish every lesson in ${previousRealm.title} to enter this realm`)
 }
 
 async function buildMap(userId) {
   const progress = await Progress.find({ user: userId }).lean()
   const byLesson = new Map(progress.map((p) => [p.lessonId, p]))
 
+  let realmOpen = true // the first realm is always open
   return getContent().realms.map((realm) => {
-    let previousDone = true
+    let previousDone = realmOpen
     const lessons = realm.lessons.map((lesson) => {
       const p = byLesson.get(lesson.id)
       const completed = Boolean(p?.completed)
@@ -42,6 +55,7 @@ async function buildMap(userId) {
         status
       }
     })
+    realmOpen = lessons.every((l) => l.status === 'completed') // opens the next realm
     return { id: realm.id, title: realm.title, tagline: realm.tagline, icon: realm.icon, lessons }
   })
 }
@@ -74,8 +88,8 @@ async function submitAnswer({ user, lessonId, challengeId, answer, day }) {
   await assertUnlocked(user._id, lesson)
 
   const progress =
-    (await Progress.findOne({ user: user._id, lessonId })) ||
-    new Progress({ user: user._id, lessonId, answers: [] })
+      (await Progress.findOne({ user: user._id, lessonId })) ||
+      new Progress({ user: user._id, lessonId, answers: [] })
 
   let entry = progress.answers.find((a) => a.challengeId === challengeId)
   if (!entry) {

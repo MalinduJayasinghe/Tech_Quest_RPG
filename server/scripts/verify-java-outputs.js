@@ -11,13 +11,15 @@ if (probe.error) {
   process.exit(2)
 }
 
+
 function toSource(code) {
   if (/\bclass\s+\w+/.test(code)) return code
   const body = code
-    .split('\n')
-    .map((line) => `        ${line}`)
-    .join('\n')
-  return `public class Main {\n    public static void main(String[] args) {\n${body}\n    }\n}\n`
+      .split('\n')
+      .map((line) => `        ${line}`)
+      .join('\n')
+  const imports = 'import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\n'
+  return `${imports}public class Main {\n    public static void main(String[] args) throws Exception {\n${body}\n    }\n}\n`
 }
 
 const { realms, errors } = loadContent()

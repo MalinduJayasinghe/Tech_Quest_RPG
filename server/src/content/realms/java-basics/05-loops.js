@@ -1,5 +1,5 @@
 module.exports = {
-  title: 'Loops',
+  title: 'Training Grounds: Loops',
   summary: 'Repeat work with for and while.',
   sections: [
     {

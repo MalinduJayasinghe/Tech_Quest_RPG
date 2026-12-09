@@ -122,7 +122,8 @@ function LessonScreen({ lessonId }: { lessonId: string }) {
   const { lesson, progress } = current
   const total = lesson.challenges.length
   const challenge = lesson.challenges[index]
-  const nextLessonId = realms.find((r) => r.id === lesson.realmId)?.lessons[lesson.order]?.id
+  const realmIndex = realms.findIndex((r) => r.id === lesson.realmId)
+  const nextLessonId = realms[realmIndex]?.lessons[lesson.order]?.id ?? realms[realmIndex + 1]?.lessons[0]?.id
 
   const startChallenges = () => {
     const firstUnsolved = lesson.challenges.findIndex((c) => !progress.solved.includes(c.id))

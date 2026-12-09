@@ -1,5 +1,5 @@
 module.exports = {
-  title: 'Making Decisions',
+  title: 'Crossroads: Making Decisions',
   summary: 'Choose what runs with if, else if and else.',
   sections: [
     {

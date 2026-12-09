@@ -1,5 +1,5 @@
 module.exports = {
-  title: 'Methods',
+  title: 'Spellbook: Methods',
   summary: 'Package code into reusable, named actions.',
   sections: [
     {

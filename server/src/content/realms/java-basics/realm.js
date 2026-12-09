@@ -1,6 +1,6 @@
 module.exports = {
-  title: 'Java Basics',
-  tagline: 'Programming fundamentals, one quest at a time',
+  title: 'Java Basics: Novice Village',
+  tagline: 'Learn the rules of the realm, one quest at a time',
   icon: '☕',
   order: 1
 }

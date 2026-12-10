@@ -10,13 +10,13 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://YOUR-API-HOST/api"
+        "EXPO_PUBLIC_API_URL": "https://tech-quest-rpg.onrender.com/api"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://YOUR-API-HOST/api"
+        "EXPO_PUBLIC_API_URL": "https://tech-quest-rpg.onrender.com/api"
       }
     }
   }

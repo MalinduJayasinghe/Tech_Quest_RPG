@@ -10,8 +10,7 @@ const config = {
   trustProxy: process.env.TRUST_PROXY ? Number(process.env.TRUST_PROXY) : false,
   authRateLimitMax: Number(process.env.AUTH_RATE_LIMIT_MAX) || 20,
   bcryptRounds: 10,
-  // Outgoing email for password reset codes. Without SMTP_HOST the code is only printed in the
-  // server console (development), and nothing is sent.
+
   smtp: {
     host: process.env.SMTP_HOST || '',
     port: Number(process.env.SMTP_PORT) || 587,

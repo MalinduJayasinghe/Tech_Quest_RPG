@@ -1,5 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
-import { completeQuest } from './questsSlice'
+import { completeQuest, rollQuest } from './questsSlice'
+import { answerReview } from './reviewSlice'
 import { submitAnswer } from './learnSlice'
 import type { LevelUp } from '@/types'
 
@@ -47,6 +48,21 @@ const uiSlice = createSlice({
       })
       .addCase(submitAnswer.fulfilled, (state, action) => {
         if (action.payload.levelUp) state.notice = levelUpNotice(action.payload.levelUp)
+      })
+      .addCase(answerReview.fulfilled, (state, action) => {
+        const { levelUp, mastered } = action.payload
+        if (levelUp) state.notice = levelUpNotice(levelUp)
+        else if (mastered) state.notice = makeNotice({ kind: 'xp', title: 'Mistake mastered!', body: 'You will not see this one again' })
+      })
+      .addCase(rollQuest.fulfilled, (state, action) => {
+        state.notice = makeNotice({ kind: 'xp', title: '🎲 New quest accepted', body: action.payload.quest.title })
+      })
+      .addCase(rollQuest.rejected, (state, action) => {
+        state.notice = makeNotice({
+          kind: 'error',
+          title: 'No quest rolled',
+          body: action.payload?.message
+        })
       })
   }
 })

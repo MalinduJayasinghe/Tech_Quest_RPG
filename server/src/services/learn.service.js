@@ -4,6 +4,7 @@ const { gradeChallenge, DEFAULT_XP } = require('../challenges')
 const { notFound, forbidden, badRequest } = require('../utils/httpError')
 const { recordActivity, levelUpBetween, serializePlayer } = require('./player.service')
 const { completeLinkedQuests } = require('./quest.service')
+const { recordMistake } = require('./mistakes.service')
 
 function findLesson(lessonId) {
   const lesson = getContent().lessons.get(lessonId)
@@ -15,7 +16,10 @@ async function isCompleted(userId, lessonId) {
   return Boolean(await Progress.exists({ user: userId, lessonId, completed: true }))
 }
 
-
+/**
+ * A lesson opens when the lesson before it is completed. The first lesson of a realm opens
+ * when every lesson of the realm before it is completed (Basics -> Intermediate -> Advanced).
+ */
 async function assertUnlocked(userId, lesson) {
   const { realms } = getContent()
   const realmIndex = realms.findIndex((r) => r.id === lesson.realmId)
@@ -88,8 +92,8 @@ async function submitAnswer({ user, lessonId, challengeId, answer, day }) {
   await assertUnlocked(user._id, lesson)
 
   const progress =
-      (await Progress.findOne({ user: user._id, lessonId })) ||
-      new Progress({ user: user._id, lessonId, answers: [] })
+    (await Progress.findOne({ user: user._id, lessonId })) ||
+    new Progress({ user: user._id, lessonId, answers: [] })
 
   let entry = progress.answers.find((a) => a.challengeId === challengeId)
   if (!entry) {
@@ -99,6 +103,9 @@ async function submitAnswer({ user, lessonId, challengeId, answer, day }) {
 
   const correct = gradeChallenge(challenge, answer)
   const alreadySolved = entry.correct
+
+  // A first-time wrong answer goes into the player's review pile (see mistakes.service).
+  if (!correct && !alreadySolved) await recordMistake({ userId: user._id, lessonId, challengeId, day })
   let xpGained = 0
   let bonusXp = 0
   let lessonCompleted = false

@@ -1,5 +1,17 @@
+/**
+ * Achievements (badges).
+ *
+ * Nothing is stored: every badge is derived from data that already exists (progress,
+ * quests, streak, XP), so badges can be added or tuned without a database migration.
+ * `evaluateAchievements` is a pure function of a stats object, which keeps it easy to test.
+ *
+ * A definition counts one stat towards a fixed `target`. Two special forms exist:
+ *  - `targetFrom`: the target comes from the stats (for example the number of lessons that exist)
+ *  - `realm`: the badge is earned by finishing every lesson of one realm
+ */
 const Progress = require('../models/Progress')
 const Quest = require('../models/Quest')
+const Mistake = require('../models/Mistake')
 const { getContent } = require('../content')
 const { levelFromXp } = require('./rpg.service')
 
@@ -21,17 +33,23 @@ const DEFINITIONS = [
   { id: 'java-graduate', icon: '🎓', title: 'Java Graduate', description: 'Complete every Java lesson', stat: 'lessonsCompleted', targetFrom: 'totalLessons' },
 
   // Habits
-  { id: 'quest-giver', icon: '⚔️', title: 'Quest Giver', description: 'Create 3 quests', stat: 'questsCreated', target: 3 },
+  { id: 'quest-taker', icon: '⚔️', title: 'Quest Taker', description: 'Accept 3 quests', stat: 'questsAccepted', target: 3 },
   { id: 'habit-forger', icon: '🔨', title: 'Habit Forger', description: 'Check in on quests 10 times', stat: 'questCheckIns', target: 10 },
   { id: 'quest-veteran', icon: '🏅', title: 'Quest Veteran', description: 'Check in on quests 50 times', stat: 'questCheckIns', target: 50 },
   { id: 'on-fire', icon: '🔥', title: 'On Fire', description: 'Reach a 7-day streak', stat: 'longestStreak', target: 7 },
   { id: 'unstoppable', icon: '⚡', title: 'Unstoppable', description: 'Reach a 30-day streak', stat: 'longestStreak', target: 30 },
+
+  // Mistakes
+  { id: 'second-wind', icon: '💨', title: 'Second Wind', description: 'Master your first mistake', stat: 'mistakesMastered', target: 1 },
+  { id: 'bounce-back', icon: '🦘', title: 'Bounce Back', description: 'Master 10 mistakes', stat: 'mistakesMastered', target: 10 },
+  { id: 'phoenix-rising', icon: '🦅', title: 'Phoenix Rising', description: 'Master 25 mistakes', stat: 'mistakesMastered', target: 25 },
 
   // Levels
   { id: 'rising-hero', icon: '🛡️', title: 'Rising Hero', description: 'Reach level 5', stat: 'level', target: 5 },
   { id: 'veteran', icon: '🎖️', title: 'Veteran', description: 'Reach level 7', stat: 'level', target: 7 }
 ]
 
+/** Works out { current, target } for one definition, or null when it does not apply. */
 function measure(def, stats) {
   if (def.realm) {
     const total = stats.realmTotals?.[def.realm]
@@ -42,6 +60,7 @@ function measure(def, stats) {
   return { current: Math.min(stats[def.stat] ?? 0, target), target }
 }
 
+/** stats -> every achievement with its progress. Pure. */
 function evaluateAchievements(stats) {
   return DEFINITIONS.flatMap((def) => {
     const progress = measure(def, stats)
@@ -60,13 +79,16 @@ function evaluateAchievements(stats) {
   })
 }
 
+/** Collects the numbers the achievements need for one player. */
 async function collectStats(user) {
-  const [progress, quests] = await Promise.all([
+  const [progress, quests, mistakesMastered] = await Promise.all([
     Progress.find({ user: user._id }).lean(),
-    Quest.find({ user: user._id }, 'completions').lean()
+    Quest.find({ user: user._id }, 'completions').lean(), // includes abandoned and finished quests
+    Mistake.countDocuments({ user: user._id, masteredAt: { $ne: null } })
   ])
   const { realms, lessons } = getContent()
 
+  // Ignore progress for lessons that were removed from the content.
   const known = progress.filter((p) => lessons.has(p.lessonId))
   const completedIds = new Set(known.filter((p) => p.completed).map((p) => p.lessonId))
 
@@ -84,7 +106,8 @@ async function collectStats(user) {
     totalLessons: lessons.size,
     realmTotals,
     realmCompleted,
-    questsCreated: quests.length,
+    questsAccepted: quests.length,
+    mistakesMastered,
     questCheckIns: quests.reduce((sum, q) => sum + q.completions.length, 0),
     longestStreak: user.streak.longest,
     level: levelFromXp(user.xp)

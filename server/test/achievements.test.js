@@ -10,7 +10,8 @@ const empty = {
   totalLessons: 6,
   realmTotals: { 'java-basics': 3, 'java-intermediate': 2, 'java-advanced': 1 },
   realmCompleted: { 'java-basics': 0, 'java-intermediate': 0, 'java-advanced': 0 },
-  questsCreated: 0,
+  questsAccepted: 0,
+  mistakesMastered: 0,
   questCheckIns: 0,
   longestStreak: 0,
   level: 1
@@ -90,6 +91,20 @@ test('every realm badge points at a realm that exists in the lesson content', ()
   for (const def of DEFINITIONS.filter((d) => d.realm)) {
     assert.ok(realmIds.includes(def.realm), `${def.id} -> ${def.realm}`)
   }
+})
+
+test('mistake badges follow the number of mistakes mastered', () => {
+  const list = evaluateAchievements({ ...empty, mistakesMastered: 10 })
+  assert.equal(find(list, 'second-wind').unlocked, true)
+  assert.equal(find(list, 'bounce-back').unlocked, true)
+  assert.equal(find(list, 'phoenix-rising').unlocked, false)
+  assert.equal(find(list, 'phoenix-rising').current, 10)
+})
+
+test('quests are accepted from the generator, so the badge is Quest Taker', () => {
+  const list = evaluateAchievements({ ...empty, questsAccepted: 3 })
+  assert.equal(find(list, 'quest-giver'), undefined)
+  assert.equal(find(list, 'quest-taker').unlocked, true)
 })
 
 test('achievement ids are unique', () => {

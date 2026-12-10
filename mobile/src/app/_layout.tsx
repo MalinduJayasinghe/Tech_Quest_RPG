@@ -42,7 +42,7 @@ export default function RootLayout() {
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(dashboard)" />
         <Stack.Screen name="lesson/[lessonId]" options={{ gestureEnabled: false }} />
-        <Stack.Screen name="quest-form" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="review" options={{ gestureEnabled: false }} />
       </Stack>
       <NoticeHost />
     </Provider>

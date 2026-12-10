@@ -32,6 +32,7 @@ export interface Quest {
   repeatDays: number[]
   lessonId: string | null
   lessonTitle: string | null
+  status: 'active' | 'abandoned' | 'completed'
   dueToday: boolean
   completedToday: boolean
   streak: number
@@ -40,12 +41,17 @@ export interface Quest {
   createdAt: string
 }
 
-export interface QuestInput {
-  title: string
-  notes: string
-  difficulty: Difficulty
-  repeatDays: number[]
-  lessonId: string | null
+/** Numbers behind the Roll button: how many quests fit on the board and how many rolls are left today. */
+export interface QuestMeta {
+  maxActive: number
+  activeCount: number
+  rollsPerDay: number
+  rollsLeftToday: number
+}
+
+export interface QuestsPayload {
+  quests: Quest[]
+  meta: QuestMeta
 }
 
 export interface CompleteQuestResult {
@@ -164,4 +170,30 @@ export interface Achievement {
 export interface AchievementsPayload {
   achievements: Achievement[]
   unlocked: number
+}
+
+/* ---------- Mistake review ---------- */
+
+export interface ReviewSummary {
+  due: number
+  open: number
+  mastered: number
+}
+
+export interface ReviewItem {
+  lessonId: string
+  lessonTitle: string
+  challenge: Challenge
+  misses: number
+  correctStreak: number
+}
+
+export interface ReviewResult {
+  correct: boolean
+  explanation: string
+  xpGained: number
+  mastered: boolean
+  correctStreak: number
+  levelUp: LevelUp | null
+  player: Player
 }

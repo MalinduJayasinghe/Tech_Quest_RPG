@@ -1,30 +1,10 @@
 const Quest = require('../models/Quest')
-const { getContent } = require('../content')
-const { Validator } = require('../utils/validate')
-const { notFound } = require('../utils/httpError')
-const { DIFFICULTIES, ALL_DAYS } = require('../services/questRules')
-const { serializeQuest, checkIn } = require('../services/quest.service')
+const { notFound, badRequest, conflict } = require('../utils/httpError')
+const { levelFromXp } = require('../services/rpg.service')
+const { pickQuest, rollBlockedReason } = require('../services/questGenerator')
+const { ACTIVE, serializeQuest, questMeta, checkIn } = require('../services/quest.service')
+const { buildMap } = require('../services/learn.service')
 const { serializePlayer, levelUpBetween } = require('../services/player.service')
-
-function readQuestInput(body = {}) {
-  const v = new Validator()
-  const input = {
-    title: v.string(body.title, 'title', { min: 2, max: 80, label: 'Title' }),
-    notes: v.string(body.notes, 'notes', { min: 0, max: 300, required: false, label: 'Notes' }),
-    difficulty: v.oneOf(body.difficulty, 'difficulty', DIFFICULTIES, 'easy'),
-    repeatDays: v.weekdays(body.repeatDays, 'repeatDays', ALL_DAYS),
-    lessonId: null
-  }
-  if (body.lessonId !== undefined && body.lessonId !== null && body.lessonId !== '') {
-    if (typeof body.lessonId === 'string' && getContent().lessons.has(body.lessonId)) {
-      input.lessonId = body.lessonId
-    } else {
-      v.fail('lessonId', 'Pick a lesson from the list')
-    }
-  }
-  v.check()
-  return input
-}
 
 async function findOwnedQuest(req) {
   const quest = await Quest.findOne({ _id: req.params.id, user: req.auth.userId })
@@ -32,37 +12,56 @@ async function findOwnedQuest(req) {
   return quest
 }
 
+/** Active quests, plus a lesson quest that was finished today so the player sees it ticked off. */
 async function list(req, res) {
-  const quests = await Quest.find({ user: req.auth.userId }).sort({ createdAt: -1 })
-  res.json({ quests: quests.map((q) => serializeQuest(q, req.day)) })
+  const quests = await Quest.find({
+    user: req.auth.userId,
+    $or: [{ status: ACTIVE }, { status: 'completed', completions: req.day }]
+  }).sort({ createdAt: -1 })
+  res.json({
+    quests: quests.map((q) => serializeQuest(q, req.day)),
+    meta: await questMeta(req.auth.userId, req.day)
+  })
 }
 
-async function getOne(req, res) {
-  res.json({ quest: serializeQuest(await findOwnedQuest(req), req.day) })
+/** Rolls one random quest. The player picks nothing, so every quest comes from the templates. */
+async function roll(req, res) {
+  const userId = req.auth.userId
+  const meta = await questMeta(userId, req.day)
+  const blocked = rollBlockedReason({
+    activeCount: meta.activeCount,
+    rollsToday: meta.rollsPerDay - meta.rollsLeftToday
+  })
+  if (blocked) throw conflict(blocked)
+
+  const [active, realms] = await Promise.all([Quest.find({ user: userId, status: ACTIVE }, 'templateId lessonId'), buildMap(userId)])
+  const availableLessons = realms.flatMap((r) => r.lessons).filter((l) => l.status === 'available')
+
+  const picked = pickQuest({
+    level: levelFromXp(req.user.xp),
+    activeTemplateIds: new Set(active.map((q) => q.templateId).filter(Boolean)),
+    activeLessonIds: new Set(active.map((q) => q.lessonId).filter(Boolean)),
+    availableLessons
+  })
+  if (!picked) throw conflict('No new quests are available right now. Finish one first, or level up to unlock more.')
+
+  const quest = await Quest.create({ ...picked, user: userId, rolledOn: req.day })
+  res.status(201).json({ quest: serializeQuest(quest, req.day), meta: await questMeta(userId, req.day) })
 }
 
-async function create(req, res) {
-  const input = readQuestInput(req.body)
-  const quest = await Quest.create({ ...input, user: req.auth.userId })
-  res.status(201).json({ quest: serializeQuest(quest, req.day) })
-}
-
-async function update(req, res) {
-  const input = readQuestInput(req.body)
+/** Gives a quest up. It leaves the board for good, and the roll it used is not refunded. */
+async function abandon(req, res) {
   const quest = await findOwnedQuest(req)
-  quest.set(input)
+  if (quest.status === 'abandoned' || quest.status === 'completed') throw badRequest('This quest is already finished')
+  quest.status = 'abandoned'
+  quest.abandonedAt = new Date()
   await quest.save()
-  res.json({ quest: serializeQuest(quest, req.day) })
-}
-
-async function remove(req, res) {
-  const quest = await findOwnedQuest(req)
-  await quest.deleteOne()
-  res.json({ id: quest.id })
+  res.json({ id: quest.id, meta: await questMeta(req.auth.userId, req.day) })
 }
 
 async function complete(req, res) {
   const quest = await findOwnedQuest(req)
+  if (quest.status === 'abandoned' || quest.status === 'completed') throw badRequest('This quest is no longer active')
   const xpBefore = req.user.xp
   const xpGained = await checkIn(req.user, quest, req.day)
   if (xpGained > 0) await req.user.save()
@@ -74,4 +73,4 @@ async function complete(req, res) {
   })
 }
 
-module.exports = { list, getOne, create, update, remove, complete }
+module.exports = { list, roll, abandon, complete }

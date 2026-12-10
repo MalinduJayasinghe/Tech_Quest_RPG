@@ -4,6 +4,7 @@ import { toApiError, type ApiError } from '@/service/api'
 import { bootstrapAuth, login, logout, register } from './authSlice'
 import { completeQuest } from './questsSlice'
 import { submitAnswer } from './learnSlice'
+import { answerReview } from './reviewSlice'
 import type { LoadStatus, Player } from '@/types'
 
 export interface PlayerState {
@@ -62,6 +63,9 @@ const playerSlice = createSlice({
         state.data = action.payload.player
       })
       .addCase(submitAnswer.fulfilled, (state, action) => {
+        state.data = action.payload.player
+      })
+      .addCase(answerReview.fulfilled, (state, action) => {
         state.data = action.payload.player
       })
       .addCase(logout.fulfilled, () => initialState)

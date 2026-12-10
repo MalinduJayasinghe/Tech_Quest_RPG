@@ -3,31 +3,31 @@ import * as questService from '@/service/quest.service'
 import { toApiError, type ApiError } from '@/service/api'
 import { logout } from './authSlice'
 import { submitAnswer } from './learnSlice'
-import type { CompleteQuestResult, LoadStatus, Quest, QuestInput } from '@/types'
+import type { CompleteQuestResult, LoadStatus, Quest, QuestMeta, QuestsPayload } from '@/types'
 
 export interface QuestsState {
   items: Quest[]
+  meta: QuestMeta | null
   status: LoadStatus
   loaded: boolean
   error: ApiError | null
   busyId: string | null
-  saving: boolean
-  saveError: ApiError | null
+  rolling: boolean
 }
 
 const initialState: QuestsState = {
   items: [],
+  meta: null,
   status: 'idle',
   loaded: false,
   error: null,
   busyId: null,
-  saving: false,
-  saveError: null
+  rolling: false
 }
 
 type Rejected = { rejectValue: ApiError }
 
-export const fetchQuests = createAsyncThunk<Quest[], void, Rejected>('quests/fetch', async (_, { rejectWithValue }) => {
+export const fetchQuests = createAsyncThunk<QuestsPayload, void, Rejected>('quests/fetch', async (_, { rejectWithValue }) => {
   try {
     return await questService.getQuests()
   } catch (e) {
@@ -35,34 +35,23 @@ export const fetchQuests = createAsyncThunk<Quest[], void, Rejected>('quests/fet
   }
 })
 
-export const createQuest = createAsyncThunk<Quest, QuestInput, Rejected>(
-  'quests/create',
-  async (input, { rejectWithValue }) => {
+/** Rolls a random quest. There is no way to write your own. */
+export const rollQuest = createAsyncThunk<{ quest: Quest; meta: QuestMeta }, void, Rejected>(
+  'quests/roll',
+  async (_, { rejectWithValue }) => {
     try {
-      return await questService.createQuest(input)
+      return await questService.rollQuest()
     } catch (e) {
       return rejectWithValue(toApiError(e))
     }
   }
 )
 
-export const updateQuest = createAsyncThunk<Quest, { id: string; input: QuestInput }, Rejected>(
-  'quests/update',
-  async ({ id, input }, { rejectWithValue }) => {
-    try {
-      return await questService.updateQuest(id, input)
-    } catch (e) {
-      return rejectWithValue(toApiError(e))
-    }
-  }
-)
-
-export const deleteQuest = createAsyncThunk<string, string, Rejected>(
-  'quests/delete',
+export const abandonQuest = createAsyncThunk<{ id: string; meta: QuestMeta }, string, Rejected>(
+  'quests/abandon',
   async (id, { rejectWithValue }) => {
     try {
-      await questService.deleteQuest(id)
-      return id
+      return await questService.abandonQuest(id)
     } catch (e) {
       return rejectWithValue(toApiError(e))
     }
@@ -88,11 +77,7 @@ function replaceQuest(items: Quest[], quest: Quest) {
 const questsSlice = createSlice({
   name: 'quests',
   initialState,
-  reducers: {
-    clearSaveError(state) {
-      state.saveError = null
-    }
-  },
+  reducers: {},
   extraReducers: (builder) => {
     builder
       .addCase(fetchQuests.pending, (state) => {
@@ -102,47 +87,34 @@ const questsSlice = createSlice({
       .addCase(fetchQuests.fulfilled, (state, action) => {
         state.status = 'succeeded'
         state.loaded = true
-        state.items = action.payload
+        state.items = action.payload.quests
+        state.meta = action.payload.meta
       })
       .addCase(fetchQuests.rejected, (state, action) => {
         state.status = 'failed'
         state.error = action.payload ?? { message: 'Could not load your quests' }
       })
-      .addCase(createQuest.pending, (state) => {
-        state.saving = true
-        state.saveError = null
+      .addCase(rollQuest.pending, (state) => {
+        state.rolling = true
       })
-      .addCase(createQuest.fulfilled, (state, action) => {
-        state.saving = false
-        state.items.unshift(action.payload)
+      .addCase(rollQuest.fulfilled, (state, action) => {
+        state.rolling = false
+        state.items.unshift(action.payload.quest)
+        state.meta = action.payload.meta
       })
-      .addCase(createQuest.rejected, (state, action) => {
-        state.saving = false
-        state.saveError = action.payload ?? { message: 'Could not save the quest' }
+      .addCase(rollQuest.rejected, (state) => {
+        state.rolling = false
       })
-      .addCase(updateQuest.pending, (state) => {
-        state.saving = true
-        state.saveError = null
+      .addCase(abandonQuest.pending, (state, action) => {
+        state.busyId = action.meta.arg
       })
-      .addCase(updateQuest.fulfilled, (state, action) => {
-        state.saving = false
-        replaceQuest(state.items, action.payload)
+      .addCase(abandonQuest.fulfilled, (state, action) => {
+        state.busyId = null
+        state.items = state.items.filter((q) => q.id !== action.payload.id)
+        state.meta = action.payload.meta
       })
-      .addCase(updateQuest.rejected, (state, action) => {
-        state.saving = false
-        state.saveError = action.payload ?? { message: 'Could not save the quest' }
-      })
-      .addCase(deleteQuest.pending, (state) => {
-        state.saving = true
-        state.saveError = null
-      })
-      .addCase(deleteQuest.fulfilled, (state, action) => {
-        state.saving = false
-        state.items = state.items.filter((q) => q.id !== action.payload)
-      })
-      .addCase(deleteQuest.rejected, (state, action) => {
-        state.saving = false
-        state.saveError = action.payload ?? { message: 'Could not delete the quest' }
+      .addCase(abandonQuest.rejected, (state) => {
+        state.busyId = null
       })
       .addCase(completeQuest.pending, (state, action) => {
         state.busyId = action.meta.arg
@@ -161,12 +133,9 @@ const questsSlice = createSlice({
   }
 })
 
-export const { clearSaveError } = questsSlice.actions
 export default questsSlice.reducer
 
 type WithQuests = { quests: QuestsState }
 
 export const selectQuests = (state: WithQuests) => state.quests.items
 export const selectDueQuests = createSelector([selectQuests], (items) => items.filter((q) => q.dueToday))
-export const selectQuestById = (id: string | undefined) => (state: WithQuests) =>
-  id ? state.quests.items.find((q) => q.id === id) : undefined

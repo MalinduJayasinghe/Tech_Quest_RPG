@@ -1,23 +1,20 @@
 import { api } from './api'
-import type { CompleteQuestResult, Quest, QuestInput } from '@/types'
+import type { CompleteQuestResult, Quest, QuestMeta, QuestsPayload } from '@/types'
 
-export const getQuests = async (): Promise<Quest[]> => {
-  const res = await api.get<{ quests: Quest[] }>('/quests')
-  return res.data.quests
+export const getQuests = async (): Promise<QuestsPayload> => {
+  const res = await api.get<QuestsPayload>('/quests')
+  return res.data
 }
 
-export const createQuest = async (input: QuestInput): Promise<Quest> => {
-  const res = await api.post<{ quest: Quest }>('/quests', input)
-  return res.data.quest
+/** Asks the server to roll one random quest. The player does not choose anything. */
+export const rollQuest = async (): Promise<{ quest: Quest; meta: QuestMeta }> => {
+  const res = await api.post<{ quest: Quest; meta: QuestMeta }>('/quests/roll')
+  return res.data
 }
 
-export const updateQuest = async (id: string, input: QuestInput): Promise<Quest> => {
-  const res = await api.put<{ quest: Quest }>(`/quests/${id}`, input)
-  return res.data.quest
-}
-
-export const deleteQuest = async (id: string): Promise<void> => {
-  await api.delete(`/quests/${id}`)
+export const abandonQuest = async (id: string): Promise<{ id: string; meta: QuestMeta }> => {
+  const res = await api.post<{ id: string; meta: QuestMeta }>(`/quests/${id}/abandon`)
+  return res.data
 }
 
 export const completeQuest = async (id: string): Promise<CompleteQuestResult> => {

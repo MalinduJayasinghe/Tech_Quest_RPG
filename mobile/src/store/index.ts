@@ -5,6 +5,7 @@ import playerReducer from './playerSlice'
 import questsReducer from './questsSlice'
 import learnReducer from './learnSlice'
 import achievementsReducer from './achievementsSlice'
+import reviewReducer from './reviewSlice'
 import settingsReducer from './settingsSlice'
 import uiReducer from './uiSlice'
 
@@ -15,6 +16,7 @@ export const store = configureStore({
     quests: questsReducer,
     learn: learnReducer,
     achievements: achievementsReducer,
+    review: reviewReducer,
     settings: settingsReducer,
     ui: uiReducer
   }

@@ -39,7 +39,7 @@ test('unknown routes return JSON 404', async () => {
 })
 
 test('protected routes require a token', async () => {
-  for (const path of ['/quests', '/learn/map', '/auth/me', '/achievements']) {
+  for (const path of ['/quests', '/learn/map', '/auth/me', '/achievements', '/review/summary', '/review/session']) {
     const { status } = await call(path)
     assert.equal(status, 401, path)
   }

@@ -1,6 +1,6 @@
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { Alert, Switch, View } from 'react-native'
-import { useFocusEffect } from 'expo-router'
+import { useFocusEffect, useRouter } from 'expo-router'
 import { AchievementCard } from '@/components/game/AchievementCard'
 import { LevelBadge } from '@/components/game/LevelBadge'
 import { AppText } from '@/components/ui/AppText'
@@ -10,11 +10,12 @@ import { Card } from '@/components/ui/Card'
 import { Chip } from '@/components/ui/Chip'
 import { Screen } from '@/components/ui/Screen'
 import { LoadingView } from '@/components/ui/States'
+import { TextField } from '@/components/ui/TextField'
 import { Colors } from '@/constants/theme'
 import { useAppDispatch, useAppSelector } from '@/hooks/redux'
 import { fetchAchievements } from '@/store/achievementsSlice'
 import { logout } from '@/store/authSlice'
-import { fetchPlayer } from '@/store/playerSlice'
+import { fetchPlayer, updateName } from '@/store/playerSlice'
 import { fetchQuests } from '@/store/questsSlice'
 import { saveReminder } from '@/store/settingsSlice'
 import { formatTime } from '@/utils/date'
@@ -40,10 +41,15 @@ function Stat({ label, value }: { label: string; value: string | number }) {
 
 export default function ProfileScreen() {
   const dispatch = useAppDispatch()
+  const router = useRouter()
   const player = useAppSelector((s) => s.player.data)
   const quests = useAppSelector((s) => s.quests.items)
   const { reminder, saving, error } = useAppSelector((s) => s.settings)
   const badges = useAppSelector((s) => s.achievements)
+  const [editingName, setEditingName] = useState(false)
+  const [nameDraft, setNameDraft] = useState('')
+  const [nameError, setNameError] = useState<string | null>(null)
+  const [savingName, setSavingName] = useState(false)
 
   useFocusEffect(
     useCallback(() => {
@@ -57,6 +63,30 @@ export default function ProfileScreen() {
 
   const totalCheckIns = quests.reduce((sum, q) => sum + q.totalCompletions, 0)
   const unlockedBadges = badges.items.filter((a) => a.unlocked).length
+
+  const startEditingName = () => {
+    setNameDraft(player.name)
+    setNameError(null)
+    setEditingName(true)
+  }
+
+  const saveName = async () => {
+    const name = nameDraft.trim()
+    if (name.length < 2) {
+      setNameError('Name must be at least 2 characters')
+      return
+    }
+    if (name === player.name) {
+      setEditingName(false)
+      return
+    }
+    setSavingName(true)
+    setNameError(null)
+    const result = await dispatch(updateName(name))
+    setSavingName(false)
+    if (updateName.fulfilled.match(result)) setEditingName(false)
+    else setNameError(result.payload?.fieldErrors?.name ?? result.payload?.message ?? 'Could not save your name')
+  }
 
   const confirmLogout = () =>
     Alert.alert('Sign out?', 'Your progress is saved to your account.', [
@@ -141,7 +171,40 @@ export default function ProfileScreen() {
         {error ? <Banner message={error} /> : null}
       </Card>
 
-      <Button title="Sign out" variant="danger" onPress={confirmLogout} />
+      <Card style={{ gap: 12 }}>
+        <AppText variant="subheading">Account</AppText>
+        {editingName ? (
+          <View style={{ gap: 10 }}>
+            <TextField
+              label="Hero name"
+              value={nameDraft}
+              onChangeText={setNameDraft}
+              maxLength={40}
+              autoFocus
+              autoCapitalize="words"
+              onSubmitEditing={saveName}
+              error={nameError}
+            />
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <Button title="Save" variant="gold" onPress={saveName} loading={savingName} style={{ flex: 1 }} />
+              <Button title="Cancel" variant="secondary" onPress={() => setEditingName(false)} disabled={savingName} style={{ flex: 1 }} />
+            </View>
+          </View>
+        ) : (
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <AppText variant="caption">Hero name</AppText>
+              <AppText variant="body" numberOfLines={1}>
+                {player.name}
+              </AppText>
+            </View>
+            <Button title="Change name" variant="secondary" onPress={startEditingName} />
+          </View>
+        )}
+      </Card>
+
+      <Button title="Sign out" variant="secondary" onPress={confirmLogout} />
+      <Button title="Delete account" variant="danger" onPress={() => router.push('/delete-account')} />
     </Screen>
   )
 }

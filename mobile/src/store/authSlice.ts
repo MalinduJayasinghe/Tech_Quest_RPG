@@ -73,6 +73,42 @@ export const logout = createAsyncThunk('auth/logout', async () => {
   await storage.clearToken()
 })
 
+export const requestPasswordReset = createAsyncThunk<void, string, { rejectValue: ApiError }>(
+  'auth/requestPasswordReset',
+  async (email, { rejectWithValue }) => {
+    try {
+      await authService.requestPasswordReset(email)
+    } catch (e) {
+      return rejectWithValue(toApiError(e))
+    }
+  }
+)
+
+export const resetPassword = createAsyncThunk<
+  void,
+  { email: string; code: string; password: string },
+  { rejectValue: ApiError }
+>('auth/resetPassword', async ({ email, code, password }, { rejectWithValue }) => {
+  try {
+    await authService.resetPassword(email, code, password)
+  } catch (e) {
+    return rejectWithValue(toApiError(e))
+  }
+})
+
+/** Deletes the account on the server, then signs out like a normal logout. */
+export const deleteAccount = createAsyncThunk<void, string, { rejectValue: ApiError }>(
+  'auth/deleteAccount',
+  async (password, { rejectWithValue, dispatch }) => {
+    try {
+      await authService.deleteAccount(password)
+    } catch (e) {
+      return rejectWithValue(toApiError(e))
+    }
+    await dispatch(logout())
+  }
+)
+
 const authSlice = createSlice({
   name: 'auth',
   initialState,
@@ -115,6 +151,36 @@ const authSlice = createSlice({
       .addCase(register.rejected, (state, action) => {
         state.submitting = false
         state.error = action.payload ?? { message: 'Could not create your account' }
+      })
+      .addCase(requestPasswordReset.pending, (state) => {
+        state.submitting = true
+        state.error = null
+      })
+      .addCase(requestPasswordReset.fulfilled, (state) => {
+        state.submitting = false
+      })
+      .addCase(requestPasswordReset.rejected, (state, action) => {
+        state.submitting = false
+        state.error = action.payload ?? { message: 'Could not send the code' }
+      })
+      .addCase(resetPassword.pending, (state) => {
+        state.submitting = true
+        state.error = null
+      })
+      .addCase(resetPassword.fulfilled, (state) => {
+        state.submitting = false
+      })
+      .addCase(resetPassword.rejected, (state, action) => {
+        state.submitting = false
+        state.error = action.payload ?? { message: 'Could not reset your password' }
+      })
+      .addCase(deleteAccount.pending, (state) => {
+        state.submitting = true
+        state.error = null
+      })
+      .addCase(deleteAccount.rejected, (state, action) => {
+        state.submitting = false
+        state.error = action.payload ?? { message: 'Could not delete your account' }
       })
       .addCase(logout.fulfilled, () => ({ ...initialState, status: 'unauthenticated' as AuthStatus }))
   }

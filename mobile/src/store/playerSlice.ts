@@ -15,6 +15,17 @@ export interface PlayerState {
 
 const initialState: PlayerState = { data: null, status: 'idle', error: null }
 
+export const updateName = createAsyncThunk<Player, string, { rejectValue: ApiError }>(
+  'player/updateName',
+  async (name, { rejectWithValue }) => {
+    try {
+      return await authService.updateName(name)
+    } catch (e) {
+      return rejectWithValue(toApiError(e))
+    }
+  }
+)
+
 export const fetchPlayer = createAsyncThunk<Player, void, { rejectValue: ApiError }>(
   'player/fetch',
   async (_, { rejectWithValue }) => {
@@ -64,6 +75,9 @@ const playerSlice = createSlice({
       })
       .addCase(submitAnswer.fulfilled, (state, action) => {
         state.data = action.payload.player
+      })
+      .addCase(updateName.fulfilled, (state, action) => {
+        state.data = action.payload
       })
       .addCase(answerReview.fulfilled, (state, action) => {
         state.data = action.payload.player

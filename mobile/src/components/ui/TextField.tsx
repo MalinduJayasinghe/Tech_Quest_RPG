@@ -1,4 +1,5 @@
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native'
+import { useState } from 'react'
+import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native'
 import { AppText } from './AppText'
 import { Colors, Radius } from '@/constants/theme'
 
@@ -7,17 +8,37 @@ interface Props extends TextInputProps {
   error?: string | null
 }
 
-export function TextField({ label, error, style, ...rest }: Props) {
+/** A labelled input. Password fields (secureTextEntry) get a Show / Hide button. */
+export function TextField({ label, error, style, secureTextEntry, ...rest }: Props) {
+  const isPassword = Boolean(secureTextEntry)
+  const [hidden, setHidden] = useState(true)
+
   return (
     <View style={{ gap: 6 }}>
       <AppText variant="caption">{label}</AppText>
-      <TextInput
-        accessibilityLabel={label}
-        placeholderTextColor={Colors.textMuted}
-        selectionColor={Colors.gold}
-        {...rest}
-        style={[styles.input, error ? { borderColor: Colors.ember } : null, style]}
-      />
+      <View>
+        <TextInput
+          accessibilityLabel={label}
+          placeholderTextColor={Colors.textMuted}
+          selectionColor={Colors.gold}
+          {...rest}
+          secureTextEntry={isPassword && hidden}
+          style={[styles.input, isPassword ? { paddingRight: 72 } : null, error ? { borderColor: Colors.ember } : null, style]}
+        />
+        {isPassword ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={hidden ? `Show ${label.toLowerCase()}` : `Hide ${label.toLowerCase()}`}
+            onPress={() => setHidden((h) => !h)}
+            hitSlop={8}
+            style={styles.toggle}
+          >
+            <AppText variant="caption" color={Colors.violetSoft} style={{ fontWeight: '700' }}>
+              {hidden ? 'Show' : 'Hide'}
+            </AppText>
+          </Pressable>
+        ) : null}
+      </View>
       {error ? (
         <AppText variant="caption" color={Colors.ember}>
           {error}
@@ -38,5 +59,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16
+  },
+  toggle: {
+    position: 'absolute',
+    right: 14,
+    top: 0,
+    bottom: 0,
+    justifyContent: 'center'
   }
 })

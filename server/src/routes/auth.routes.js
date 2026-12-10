@@ -8,6 +8,10 @@ const authLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: config.au
 
 router.post('/register', authLimiter, auth.register)
 router.post('/login', authLimiter, auth.login)
+router.post('/forgot-password', authLimiter, auth.forgotPassword)
+router.post('/reset-password', authLimiter, auth.resetPassword)
 router.get('/me', requireAuth, loadUser, auth.me)
+router.patch('/me', requireAuth, loadUser, auth.updateMe)
+router.delete('/me', requireAuth, loadUser, auth.deleteMe)
 
 module.exports = router

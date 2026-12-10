@@ -55,6 +55,14 @@ export default function LoginScreen() {
               error={localErrors.password ?? error?.fieldErrors?.password}
           />
 
+          <View style={{ alignItems: 'flex-end' }}>
+            <Link href="/forgot-password">
+              <AppText variant="caption" color={Colors.violetSoft} style={{ fontWeight: '700' }}>
+                Forgot password?
+              </AppText>
+            </Link>
+          </View>
+
           <Button title="Sign in" onPress={submit} loading={submitting} variant="gold" />
 
           <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }}>

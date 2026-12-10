@@ -11,7 +11,13 @@ const userSchema = new mongoose.Schema(
       longest: { type: Number, default: 0 },
       lastActiveDay: { type: String, default: null }
     },
-    activeDays: { type: [String], default: [] }
+    activeDays: { type: [String], default: [] },
+
+    // Forgot-password flow. Only a hash of the emailed code is stored, never the code itself.
+    resetCodeHash: { type: String, default: null, select: false },
+    resetCodeExpiresAt: { type: Date, default: null, select: false },
+    resetAttempts: { type: Number, default: 0, select: false },
+    resetRequestedAt: { type: Date, default: null, select: false }
   },
   { timestamps: true }
 )

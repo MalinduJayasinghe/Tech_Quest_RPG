@@ -108,9 +108,15 @@ The following section is reserved for screenshots of the latest version of the a
 ![Tech Quest RPG Login Screen](readme-assets/login-screen.png)
 
 
+
+
+
 ### 3.2 Registration Screen
 
 ![Tech Quest RPG Registration Screen](readme-assets/register-screen.png)
+
+
+
 
 
 
@@ -119,9 +125,15 @@ The following section is reserved for screenshots of the latest version of the a
 ![Tech Quest RPG Home Dashboard](readme-assets/home-screen.png)
 
 
+
+
+
 ### 3.4 Learning Map
 
 ![Tech Quest RPG Learning Map](readme-assets/learning-map.png)
+
+
+
 
 
 
@@ -131,9 +143,15 @@ The following section is reserved for screenshots of the latest version of the a
 
 
 
+
+
+
 ### 3.6 Programming Challenges
 
 ![Tech Quest RPG Programming Challenges](readme-assets/challenge-screen.png)
+
+
+
 
 
 
@@ -143,9 +161,15 @@ The following section is reserved for screenshots of the latest version of the a
 
 
 
+
+
+
 ### 3.8 Player Profile
 
 ![Tech Quest RPG Player Profile](readme-assets/profile-screen.png)
+
+
+
 
 
 
@@ -156,13 +180,13 @@ The following section is reserved for screenshots of the latest version of the a
 
 ### 3.10 Mistake Review
 
-![Tech Quest RPG Mistake Review](readme-assets/mistake-review-screen.png)
+![Tech Quest RPG Mistake Review](readme-assets/review-screen.png)
 
 
 
 ### 3.11 Password Recovery
 
-![Tech Quest RPG Password Recovery](readme-assets/forgot-password-screen.png)
+![Tech Quest RPG Password Recovery](readme-assets/reset-password-screen.png)
 
 
 

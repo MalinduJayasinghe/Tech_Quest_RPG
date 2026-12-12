@@ -24,10 +24,11 @@ test('templates are well formed and have unique ids', () => {
   }
 })
 
-test('every difficulty has templates, and hard ones are held back from new players', () => {
-  for (const difficulty of DIFFICULTIES) assert.ok(TEMPLATES.some((t) => t.difficulty === difficulty), difficulty)
-  const hard = TEMPLATES.filter((t) => t.difficulty === 'hard')
-  assert.ok(hard.every((t) => t.minLevel >= 3))
+test('all fixed templates are in-app challenge activities', () => {
+  assert.deepEqual(TEMPLATES.map((t) => t.id).sort(), ['face-past-failures', 'solve-five-challenges'])
+  assert.ok(TEMPLATES.every((t) => DIFFICULTIES.includes(t.difficulty)))
+  assert.match(TEMPLATES.find((t) => t.id === 'solve-five-challenges').notes, /five challenges in the Learn tab/)
+  assert.match(TEMPLATES.find((t) => t.id === 'face-past-failures').notes, /previously missed challenge in Mistake Review/)
 })
 
 test('a level 1 player never rolls a quest above their level', () => {
@@ -55,14 +56,23 @@ test('the same seed always gives the same quest', () => {
 
 test('a quest already on the board is never rolled twice', () => {
   const all = new Set(TEMPLATES.map((t) => t.id))
-  all.delete('campfire-rest')
+  all.delete('solve-five-challenges')
   const quest = pickQuest({ level: 5, activeTemplateIds: all })
-  assert.equal(quest.templateId, 'campfire-rest')
+  assert.equal(quest.templateId, 'solve-five-challenges')
 })
 
 test('nothing is rolled when every template is already on the board', () => {
   const all = new Set(TEMPLATES.map((t) => t.id))
   assert.equal(pickQuest({ level: 5, activeTemplateIds: all }), null)
+})
+
+test('a past-challenge quest is only offered when a review challenge is ready', () => {
+  const active = new Set(['solve-five-challenges'])
+  assert.equal(pickQuest({ level: 5, activeTemplateIds: active }), null)
+  assert.equal(
+    pickQuest({ level: 5, activeTemplateIds: active, availableReviewCount: 1 }).templateId,
+    'face-past-failures'
+  )
 })
 
 test('a lesson quest links to the lesson and is a one-off for every day', () => {
@@ -98,7 +108,12 @@ test('lesson quests are drawn more often than a single template', () => {
     return seed / 2147483647
   }
   for (let i = 0; i < runs; i++) {
-    const q = pickQuest({ level: 1, availableLessons: [{ id: 'l1', title: 'One' }], rng })
+    const q = pickQuest({
+      level: 1,
+      availableLessons: [{ id: 'l1', title: 'One' }],
+      availableReviewCount: 1,
+      rng
+    })
     if (q.lessonId) lessonRolls++
   }
   const templatesAtLevel1 = TEMPLATES.filter((t) => t.minLevel <= 1).length

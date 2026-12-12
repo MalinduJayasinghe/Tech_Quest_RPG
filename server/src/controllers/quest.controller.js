@@ -5,6 +5,7 @@ const { pickQuest, rollBlockedReason } = require('../services/questGenerator')
 const { ACTIVE, serializeQuest, questMeta, checkIn } = require('../services/quest.service')
 const { buildMap } = require('../services/learn.service')
 const { serializePlayer, levelUpBetween } = require('../services/player.service')
+const Mistake = require('../models/Mistake')
 
 async function findOwnedQuest(req) {
   const quest = await Quest.findOne({ _id: req.params.id, user: req.auth.userId })
@@ -34,14 +35,19 @@ async function roll(req, res) {
   })
   if (blocked) throw conflict(blocked)
 
-  const [active, realms] = await Promise.all([Quest.find({ user: userId, status: ACTIVE }, 'templateId lessonId'), buildMap(userId)])
+  const [active, realms, availableReviewCount] = await Promise.all([
+    Quest.find({ user: userId, status: ACTIVE }, 'templateId lessonId'),
+    buildMap(userId),
+    Mistake.countDocuments({ user: userId, masteredAt: null, nextReviewDay: { $lte: req.day } })
+  ])
   const availableLessons = realms.flatMap((r) => r.lessons).filter((l) => l.status === 'available')
 
   const picked = pickQuest({
     level: levelFromXp(req.user.xp),
     activeTemplateIds: new Set(active.map((q) => q.templateId).filter(Boolean)),
     activeLessonIds: new Set(active.map((q) => q.lessonId).filter(Boolean)),
-    availableLessons
+    availableLessons,
+    availableReviewCount
   })
   if (!picked) throw conflict('No new quests are available right now. Finish one first, or level up to unlock more.')
 

@@ -40,10 +40,23 @@ function chooseWeighted(candidates, rng) {
  *  activeTemplateIds  Set of template ids already on the board (no duplicates)
  *  activeLessonIds    Set of lesson ids that already have a quest
  *  availableLessons   [{ id, title }] lessons the player can open right now
+ *  availableReviewCount number of past challenges ready to retry
  * Returns the quest fields, or null when nothing can be drawn.
  */
-function pickQuest({ level, activeTemplateIds = new Set(), activeLessonIds = new Set(), availableLessons = [], rng = Math.random }) {
-  const candidates = TEMPLATES.filter((t) => t.minLevel <= level && !activeTemplateIds.has(t.id)).map((template) => ({
+function pickQuest({
+  level,
+  activeTemplateIds = new Set(),
+  activeLessonIds = new Set(),
+  availableLessons = [],
+  availableReviewCount = 0,
+  rng = Math.random
+}) {
+  const candidates = TEMPLATES.filter(
+    (t) =>
+      t.minLevel <= level &&
+      !activeTemplateIds.has(t.id) &&
+      (!t.requiresReviewChallenge || availableReviewCount > 0)
+  ).map((template) => ({
     kind: 'template',
     template,
     weight: 1

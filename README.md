@@ -105,88 +105,97 @@ The following section is reserved for screenshots of the latest version of the a
 
 ### 3.1 Login Screen
 
-![Tech Quest RPG Login Screen](readme-assets/login-screen.png)
-
-
-
+<img src="readme-assets/login-screen.png"
+alt="Tech Quest RPG Login Screen"
+width="300"
+style="margin-bottom: 30px;" />
 
 
 ### 3.2 Registration Screen
 
-![Tech Quest RPG Registration Screen](readme-assets/register-screen.png)
-
-
-
+<img src="readme-assets/register-screen.png"
+alt="Tech Quest RPG Registration Screen"
+width="300"
+style="margin-bottom: 30px;" />
 
 
 
 ### 3.3 Home Dashboard
 
-![Tech Quest RPG Home Dashboard](readme-assets/home-screen.png)
-
-
-
+<img src="readme-assets/home-screen.png"
+alt="Tech Quest RPG Home Dashboard"
+width="300"
+style="margin-bottom: 30px;" />
 
 
 ### 3.4 Learning Map
 
-![Tech Quest RPG Learning Map](readme-assets/learning-map.png)
-
-
-
+<img src="readme-assets/learning-map.png"
+alt="Tech Quest RPG Learning Map"
+width="300"
+style="margin-bottom: 30px;" />
 
 
 
 ### 3.5 Lesson Screen
 
-![Tech Quest RPG Lesson Screen](readme-assets/lesson-screen.png)
-
-
-
+<img src="readme-assets/lesson-screen.png"
+alt="Tech Quest RPG Lesson Screen"
+width="300"
+style="margin-bottom: 30px;" />
 
 
 
 ### 3.6 Programming Challenges
 
-![Tech Quest RPG Programming Challenges](readme-assets/challenge-screen.png)
-
-
-
+<img src="readme-assets/challenge-screen.png"
+alt="Tech Quest RPG Programming Challenges"
+width="300"
+style="margin-bottom: 30px;" />
 
 
 
 ### 3.7 Quest System
 
-![Tech Quest RPG Quest System](readme-assets/quests-screen.png)
-
-
-
+<img src="readme-assets/quests-screen.png"
+alt="Tech Quest RPG Quest System"
+width="300"
+style="margin-bottom: 30px;" />
 
 
 
 ### 3.8 Player Profile
 
-![Tech Quest RPG Player Profile](readme-assets/profile-screen.png)
-
-
-
+<img src="readme-assets/profile-screen.png"
+alt="Tech Quest RPG Player Profile"
+width="300"
+style="margin-bottom: 30px;" />
 
 
 
 ### 3.9 Achievements
 
-![Tech Quest RPG Achievements](readme-assets/achievements-screen.png)
+<img src="readme-assets/achievements-screen.png"
+alt="Tech Quest RPG Achievements"
+width="300"
+style="margin-bottom: 30px;" />
 
 
 ### 3.10 Mistake Review
 
-![Tech Quest RPG Mistake Review](readme-assets/review-screen.png)
+<img src="readme-assets/review-screen.png"
+alt="Tech Quest RPG Mistake Review"
+width="300"
+style="margin-bottom: 30px;" />
 
 
 
 ### 3.11 Password Recovery
 
-![Tech Quest RPG Password Recovery](readme-assets/reset-password-screen.png)
+<img src="readme-assets/reset-password-screen.png"
+alt="Tech Quest RPG Password Recovery"
+width="300"
+style="margin-bottom: 30px;" />
 
 
 

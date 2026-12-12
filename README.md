@@ -1045,39 +1045,25 @@ NODE_ENV=development
 
 PORT=5000
 
-MONGODB_URI=your_mongodb_connection_string
+MONGODB_URI=mongodb+srv://techquest:qwerty1234@rpgcluster.conv3ox.mongodb.net/
 
-JWT_SECRET=your_long_random_secret
+JWT_SECRET=5bffac5204e363b3ccaa48af638e9ccef8cf20d191325eda79ab1a44a15aa405
 
 JWT_EXPIRES_IN=7d
 
-CORS_ORIGIN=*
-
-TRUST_PROXY=
-
 AUTH_RATE_LIMIT_MAX=20
 
-SMTP_HOST=your_smtp_host
+SMTP_HOST=smtp-relay.brevo.com
 
-SMTP_PORT=587
+SMTP_PORT=2525
 
-SMTP_USER=your_smtp_username
+SMTP_USER=c7cc64001@smtp-brevo.com
 
-SMTP_PASS=your_smtp_password
+SMTP_PASS=xsmtpsib-75529819a45c9a898ba7300730136a3ced4874a0286b9a67700c01eb2757721b-HaoD62vaBnUIx0w9
 
-MAIL_FROM=Tech Quest RPG <your_verified_sender_email>
+MAIL_FROM=Tech Quest RPG<jayasinghemalindu3@gmail.com>
 ```
 
-Replace the example values with your actual configuration.
-
-**Important:**
-
-- Use a real MongoDB connection string.
-- Use a strong, unique JWT secret.
-- Configure SMTP credentials if password-reset emails should be delivered.
-- Use an appropriate CORS policy for production.
-- Configure `TRUST_PROXY` according to your hosting environment if required.
-- Never commit the `.env` file or expose SMTP credentials.
 
 ## 15.2 Mobile API Configuration
 

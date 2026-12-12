@@ -1,12 +1,12 @@
 # Tech Quest RPG
 
-\<p align="center"> \<img src="mobile/assets/images/icon.png" alt="Tech Quest RPG App Icon" width="120" /> \</p>
+# <img src="mobile/assets/images/splash-icon.png" alt="Tech Quest RPG App Icon" width="80" /> Tech Quest RPG
 
-\<h3 align="center">Level Up Your Java Programming Skills Through Adventure!\</h3>
+### Level Up Your Java Programming Skills Through Adventure!
 
-\<p align="center"> A gamified mobile learning application that transforms programming education into an RPG-style experience. \</p>
+A gamified mobile learning application that transforms programming education into an RPG-style experience.
 
-\<p align="center"> \<strong>React Native · Expo · TypeScript · Redux Toolkit · Node.js · Express · MongoDB\</strong> \</p>
+**React Native · Expo · TypeScript · Redux Toolkit · Node.js · Express · MongoDB**
 
 ---
 

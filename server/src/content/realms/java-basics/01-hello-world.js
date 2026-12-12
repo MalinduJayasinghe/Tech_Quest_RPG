@@ -4,7 +4,21 @@ module.exports = {
   sections: [
     {
       type: 'text',
-      body: 'Every Java program lives inside a **class**. Execution starts at a method called `main`. Inside it, `System.out.println` prints a line of text to the screen.'
+      body: 'Welcome, adventurer! Every hero starts with a first step, and in Java that first step is a tiny program that shows a message on the screen. If some words look strange, do not worry. We will unpack every one of them.'
+    },
+    {
+      type: 'heading',
+      body: 'What is a program?'
+    },
+    {
+      type: 'text',
+      body: `A **program** is a list of instructions that a computer follows one after another, from top to bottom. You write those instructions in a **programming language**.
+
+Java is one of the most popular languages in the world. It is used to build Android apps, websites, games and much more.`
+    },
+    {
+      type: 'heading',
+      body: 'Your first Java program'
     },
     {
       type: 'code',
@@ -12,15 +26,83 @@ module.exports = {
     public static void main(String[] args) {
         System.out.println("Hello, World!");
     }
-}`
+}`,
+      output: 'Hello, World!'
     },
     {
       type: 'text',
-      body: 'Each statement ends with a semicolon `;`. Blocks of code are wrapped in curly braces `{ }`. Java is case-sensitive, so `System` and `system` are different things.'
+      body: 'That looks like a lot of words for one message, but there are only four ideas to learn right now.'
     },
     {
-      type: 'tip',
-      body: '`println` prints the text and moves to a new line. `print` prints the text and stays on the same line.'
+      type: 'list',
+      items: [
+        '`public class Main` creates a **class**, a container for your code. Think of it as the folder that holds your spell. Every Java program lives inside at least one class.',
+        '`public static void main(String[] args)` is the **main method**. When the program runs, Java starts here, like the front door of a dungeon.',
+        '`System.out.println("Hello, World!");` is a **statement**. It tells Java to print the text between the quotes.',
+        'The curly braces `{ }` mark where a block of code begins and ends.'
+      ]
+    },
+    {
+      type: 'heading',
+      body: 'Rules to remember'
+    },
+    {
+      type: 'list',
+      items: [
+        'Every statement ends with a semicolon `;`.',
+        'Text goes inside double quotes `" "`. Text in quotes is called a **string**.',
+        'Java is **case-sensitive**: `System` and `system` are different things.',
+        'The class name must match the file name, so the class `Main` lives in a file called `Main.java`.'
+      ]
+    },
+    {
+      type: 'heading',
+      body: 'println or print?'
+    },
+    {
+      type: 'text',
+      body: '`println` prints the text and then moves to a new line. `print` prints the text and stays on the same line.'
+    },
+    {
+      type: 'code',
+      body: `System.out.println("Line one");
+System.out.println("Line two");
+System.out.print("Same ");
+System.out.print("line");`,
+      output: `Line one
+Line two
+Same line`
+    },
+    {
+      type: 'heading',
+      body: 'Comments'
+    },
+    {
+      type: 'text',
+      body: 'Anything after `//` on a line is a **comment**. Java ignores it, so you can leave notes for yourself and for other developers.'
+    },
+    {
+      type: 'code',
+      body: `// This line is a note, Java skips it
+System.out.println("I can read this later!");`,
+      output: 'I can read this later!'
+    },
+    {
+      type: 'warning',
+      body: 'Forgetting a semicolon or a closing brace is the most common beginner mistake. When Java refuses to run your code, look at the line the error points to and also at the line just above it.'
+    },
+    {
+      type: 'heading',
+      body: 'Quick recap'
+    },
+    {
+      type: 'list',
+      items: [
+        'A program is a list of instructions that run from top to bottom.',
+        'Execution starts in the `main` method.',
+        '`System.out.println` prints a line of text.',
+        'Statements end with `;` and blocks use `{ }`.'
+      ]
     }
   ],
   challenges: [

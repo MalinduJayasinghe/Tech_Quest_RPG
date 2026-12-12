@@ -5,33 +5,130 @@ module.exports = {
   sections: [
     {
       type: 'text',
-      body: 'An **exception** is an error that happens while the program runs. If nothing handles it, the program stops. `try` wraps risky code, `catch` handles a problem, and `finally` runs no matter what.'
+      body: 'Every adventurer meets traps: a missing step, a locked door, a monster in the dark. Programs meet problems too. An **exception** is an error that happens while the program runs. If nothing handles it, the program stops.'
+    },
+    {
+      type: 'heading',
+      body: 'Things that go wrong'
+    },
+    {
+      type: 'list',
+      items: [
+        'Dividing by zero: `ArithmeticException`.',
+        'Using an index outside an array: `ArrayIndexOutOfBoundsException`.',
+        'Turning bad text into a number, like `"abc"`: `NumberFormatException`.',
+        'Using something that is `null`: `NullPointerException`.'
+      ]
+    },
+    {
+      type: 'heading',
+      body: 'try, catch and finally'
+    },
+    {
+      type: 'list',
+      items: [
+        '`try` wraps the risky code.',
+        '`catch` handles one kind of exception when it happens.',
+        '`finally` runs no matter what, whether or not there was a problem.'
+      ]
     },
     {
       type: 'code',
       body: `try {
     int x = 10 / 0;
+    System.out.println("Unreachable");
 } catch (ArithmeticException e) {
     System.out.println("Trap!");
 } finally {
     System.out.println("Done");
-}
-// Trap!
-// Done`
+}`,
+      output: `Trap!
+Done`
     },
     {
       type: 'text',
-      body: 'Catch the most specific exception you can. You can also raise your own with `throw`.'
+      body: 'As soon as the division fails, Java jumps out of the `try` block to the matching `catch`. The line after the failing one never runs.'
+    },
+    {
+      type: 'heading',
+      body: 'Catching the right exception'
     },
     {
       type: 'code',
-      body: `if (hp < 0) {
-    throw new IllegalArgumentException("hp cannot be negative");
-}`
+      body: `try {
+    int n = Integer.parseInt("abc");
+    System.out.println(n);
+} catch (NumberFormatException e) {
+    System.out.println("Not a number");
+}`,
+      output: 'Not a number'
+    },
+    {
+      type: 'text',
+      body: 'You can write several `catch` blocks. Java uses the first one that matches the exception.'
+    },
+    {
+      type: 'code',
+      body: `try {
+    int[] a = new int[2];
+    a[2] = 5;
+} catch (ArithmeticException e) {
+    System.out.println("Math problem");
+} catch (ArrayIndexOutOfBoundsException e) {
+    System.out.println("Bad index");
+}`,
+      output: 'Bad index'
+    },
+    {
+      type: 'heading',
+      body: 'Throwing your own'
+    },
+    {
+      type: 'text',
+      body: 'Use `throw` to raise an exception yourself when something is not allowed. The method `getMessage()` gives you the text you wrote.'
+    },
+    {
+      type: 'code',
+      body: `public class Main {
+    static void setHp(int hp) {
+        if (hp < 0) {
+            throw new IllegalArgumentException("hp cannot be negative");
+        }
+        System.out.println("hp is " + hp);
+    }
+
+    public static void main(String[] args) {
+        try {
+            setHp(10);
+            setHp(-5);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+}`,
+      output: `hp is 10
+Error: hp cannot be negative`
+    },
+    {
+      type: 'warning',
+      body: 'Never leave a `catch` block empty. Hiding an error makes bugs very hard to find. At least print a message.'
     },
     {
       type: 'tip',
-      body: 'The error message of an uncaught exception shows exactly which line failed. Read it from the top before you change anything.'
+      body: 'When an uncaught exception crashes your program, read the error message from the top. It names the exception and the exact line that failed.'
+    },
+    {
+      type: 'heading',
+      body: 'Quick recap'
+    },
+    {
+      type: 'list',
+      items: [
+        'An exception is a run-time error.',
+        '`try`, `catch` and `finally` let you handle it.',
+        'Catch the most specific exception you can.',
+        '`throw` raises an exception on purpose.'
+      ]
     }
   ],
   challenges: [

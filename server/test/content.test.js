@@ -55,3 +55,38 @@ test('lesson titles are unique so the map is easy to read', () => {
   const titles = [...lessons.values()].map((l) => l.title)
   assert.equal(new Set(titles).size, titles.length)
 })
+
+test('lessons are written as readable pages: headings, short blocks, examples and a recap', () => {
+  for (const lesson of lessons.values()) {
+    const kinds = lesson.sections.map((s) => s.type)
+    assert.ok(lesson.sections.length >= 12, `${lesson.id} has only ${lesson.sections.length} sections`)
+    assert.ok(kinds.filter((k) => k === 'heading').length >= 3, `${lesson.id} needs at least three headings`)
+    assert.ok(kinds.includes('code'), `${lesson.id} needs a code example`)
+    assert.equal(kinds.at(-1), 'list', `${lesson.id} should end with a recap list`)
+    assert.equal(lesson.sections.at(-2).body, 'Quick recap', `${lesson.id} should end with a "Quick recap" heading`)
+  }
+})
+
+test('code examples show what the program prints', () => {
+  for (const lesson of lessons.values()) {
+    const withOutput = lesson.sections.filter((s) => s.type === 'code' && s.output !== undefined)
+    assert.ok(withOutput.length >= 2, `${lesson.id} shows output for only ${withOutput.length} example(s)`)
+  }
+})
+
+test('no text block is a wall of text', () => {
+  for (const lesson of lessons.values()) {
+    for (const s of lesson.sections.filter((x) => x.type === 'text' || x.type === 'tip' || x.type === 'warning')) {
+      const paragraphs = s.body.split(/\n{2,}/)
+      assert.ok(paragraphs.every((p) => p.length <= 420), `${lesson.id}: a paragraph is too long`)
+    }
+  }
+})
+
+test('the lesson page sent to the app keeps headings, lists and outputs', () => {
+  const lesson = realms[0].lessons[0]
+  const page = toPublicLesson(lesson)
+  assert.ok(page.sections.some((s) => s.type === 'heading'))
+  assert.ok(page.sections.some((s) => s.type === 'list' && Array.isArray(s.items)))
+  assert.ok(page.sections.some((s) => s.type === 'code' && typeof s.output === 'string'))
+})

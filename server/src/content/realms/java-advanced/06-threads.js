@@ -5,25 +5,80 @@ module.exports = {
   sections: [
     {
       type: 'text',
-      body: 'A **thread** is a separate path of execution, so several things can happen at the same time. You give a thread a job, call `start()` to launch it, and `join()` to wait until it has finished.'
+      body: 'A party of heroes can explore different rooms at the same time. A **thread** is a separate path of execution inside your program, so several things can happen at once. This is how apps download a file while you keep scrolling.'
     },
     {
-      type: 'code',
-      body: `Thread t = new Thread(() -> System.out.println("Quest running"));
-t.start();   // runs alongside the rest of the program
-t.join();    // wait here until it is done`
-    },
-    {
-      type: 'text',
-      body: '`join()` can throw an `InterruptedException`, so the method that calls it must handle or declare it. Calling `run()` yourself does not create a thread: the job just runs on the current one.'
+      type: 'heading',
+      body: 'Starting a thread'
     },
     {
       type: 'text',
-      body: 'When two threads change the same variable, updates can be lost. Marking a method `synchronized` lets only one thread run it at a time.'
+      body: 'You give a thread a job, usually as a lambda, call `start()` to launch it, and call `join()` to wait until it has finished.'
     },
     {
       type: 'code',
-      body: `class Counter {
+      body: `Thread t = new Thread(() -> System.out.println("Quest"));
+t.start();
+t.join();
+System.out.println("Done");`,
+      output: `Quest
+Done`
+    },
+    {
+      type: 'list',
+      items: [
+        '`start()` creates a new thread that runs the job alongside the main program.',
+        '`join()` makes the current thread wait until `t` has finished. Without it, "Done" could print first.',
+        '`join()` may throw an `InterruptedException`, so the method that calls it has to handle or declare it.'
+      ]
+    },
+    {
+      type: 'heading',
+      body: 'start() is not run()'
+    },
+    {
+      type: 'text',
+      body: 'Calling `run()` yourself does not create a thread. The job just runs on the current one.'
+    },
+    {
+      type: 'code',
+      body: `Thread t = new Thread(() -> System.out.println(Thread.currentThread().getName()));
+t.run();`,
+      output: 'main'
+    },
+    {
+      type: 'text',
+      body: 'The name printed is `main`, because the job ran on the main thread.'
+    },
+    {
+      type: 'heading',
+      body: 'Sharing data is risky'
+    },
+    {
+      type: 'text',
+      body: 'When two threads change the same variable at the same time, updates can get lost. This is called a **race condition**. Marking a method `synchronized` lets only one thread run it at a time.'
+    },
+    {
+      type: 'code',
+      body: `public class Main {
+    public static void main(String[] args) throws Exception {
+        Counter c = new Counter();
+        Runnable work = () -> {
+            for (int i = 0; i < 1000; i++) {
+                c.add();
+            }
+        };
+        Thread a = new Thread(work);
+        Thread b = new Thread(work);
+        a.start();
+        b.start();
+        a.join();
+        b.join();
+        System.out.println(c.get());
+    }
+}
+
+class Counter {
     private int count = 0;
 
     synchronized void add() {
@@ -33,11 +88,32 @@ t.join();    // wait here until it is done`
     int get() {
         return count;
     }
-}`
+}`,
+      output: '2000'
+    },
+    {
+      type: 'text',
+      body: 'Two threads each add 1000 times. Because `add` is `synchronized`, no update is lost and the total is exactly 2000.'
+    },
+    {
+      type: 'warning',
+      body: 'The output of threads that are not joined can come out in a different order every time you run the program. Use `join()` whenever you need a predictable order.'
     },
     {
       type: 'tip',
-      body: 'Output from threads that are not joined can come out in a different order every run. Use `join()` when you need a predictable order.'
+      body: 'Threads are powerful but easy to get wrong. Keep shared data to a minimum and protect it with `synchronized`.'
+    },
+    {
+      type: 'heading',
+      body: 'Quick recap'
+    },
+    {
+      type: 'list',
+      items: [
+        'A thread is a separate path of execution.',
+        '`start()` launches it and `join()` waits for it.',
+        '`synchronized` stops two threads from changing shared data at once.'
+      ]
     }
   ],
   challenges: [

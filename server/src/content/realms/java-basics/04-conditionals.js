@@ -4,7 +4,52 @@ module.exports = {
   sections: [
     {
       type: 'text',
-      body: 'An `if` statement runs a block only when its condition is `true`. Conditions use comparison operators: `==` equal, `!=` not equal, `<`, `>`, `<=` and `>=`.'
+      body: 'Heroes make choices all the time: drink the potion or attack? Programs make choices too. A **condition** is a question with a yes-or-no answer, and the program decides what to run based on that answer.'
+    },
+    {
+      type: 'heading',
+      body: 'Comparison operators'
+    },
+    {
+      type: 'list',
+      items: [
+        '`==` is equal to: `5 == 5` is `true`.',
+        '`!=` is not equal to: `5 != 3` is `true`.',
+        '`<` is less than and `>` is greater than.',
+        '`<=` is less than or equal to, and `>=` is greater than or equal to.'
+      ]
+    },
+    {
+      type: 'text',
+      body: 'Every comparison gives a **boolean** value: `true` or `false`.'
+    },
+    {
+      type: 'warning',
+      body: 'One equals sign `=` stores a value. Two equals signs `==` compare values. Mixing them up is one of the most common mistakes.'
+    },
+    {
+      type: 'heading',
+      body: 'The if statement'
+    },
+    {
+      type: 'text',
+      body: 'An `if` statement runs its block only when the condition is `true`. The block is the code between the curly braces.'
+    },
+    {
+      type: 'code',
+      body: `int hp = 30;
+if (hp < 50) {
+    System.out.println("You are wounded");
+}`,
+      output: 'You are wounded'
+    },
+    {
+      type: 'heading',
+      body: 'else and else if'
+    },
+    {
+      type: 'text',
+      body: '`else` runs when the condition is false. `else if` lets you check another condition. Java tests the branches from top to bottom and runs only the first one that matches.'
     },
     {
       type: 'code',
@@ -15,15 +60,58 @@ if (hp <= 0) {
     System.out.println("Wounded");
 } else {
     System.out.println("Healthy");
-}`
+}`,
+      output: 'Wounded'
     },
     {
       type: 'text',
-      body: 'Combine conditions with `&&` (and), `||` (or) and `!` (not). Java checks the branches from top to bottom and runs only the first one that matches.'
+      body: 'Here is how Java reads it:'
+    },
+    {
+      type: 'list',
+      items: [
+        '`hp <= 0` is false, so that block is skipped.',
+        '`hp < 50` is true, so Java prints `Wounded`.',
+        'Java never looks at the `else`, because a branch has already run.'
+      ]
+    },
+    {
+      type: 'heading',
+      body: 'Combining conditions'
+    },
+    {
+      type: 'list',
+      items: [
+        '`&&` means **and**: both sides must be true.',
+        '`||` means **or**: at least one side must be true.',
+        '`!` means **not**: it flips `true` to `false` and `false` to `true`.'
+      ]
+    },
+    {
+      type: 'code',
+      body: `int hp = 80;
+boolean hasShield = true;
+if (hp > 50 && hasShield) {
+    System.out.println("Ready for battle");
+}`,
+      output: 'Ready for battle'
     },
     {
       type: 'tip',
-      body: 'Use `==` to compare numbers, but compare Strings with `.equals()`: `name.equals("Aria")`.'
+      body: 'Use `==` to compare numbers, but compare Strings with `.equals()`, for example `name.equals("Aria")`. You will learn why in the Strings lesson.'
+    },
+    {
+      type: 'heading',
+      body: 'Quick recap'
+    },
+    {
+      type: 'list',
+      items: [
+        'A condition is a question that is `true` or `false`.',
+        '`if`, `else if` and `else` choose which block runs.',
+        'Only the first matching branch runs.',
+        '`&&`, `||` and `!` combine conditions.'
+      ]
     }
   ],
   challenges: [

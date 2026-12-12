@@ -4,27 +4,132 @@ module.exports = {
   sections: [
     {
       type: 'text',
-      body: 'Operators combine values into **expressions**. The arithmetic operators are `+`, `-`, `*`, `/` and `%`. The `%` operator gives the **remainder** of a division.'
+      body: 'Operators are the symbols you use to do things with values: add them, compare them, change them. When you combine values and operators you get an **expression**, like `3 + 4`.'
+    },
+    {
+      type: 'heading',
+      body: 'Arithmetic operators'
+    },
+    {
+      type: 'list',
+      items: [
+        '`+` adds: `5 + 2` is `7`.',
+        '`-` subtracts: `5 - 2` is `3`.',
+        '`*` multiplies: `5 * 2` is `10`.',
+        '`/` divides: `5 / 2` is `2` for whole numbers (more on this below).',
+        '`%` gives the **remainder** after a division: `7 % 2` is `1`.'
+      ]
     },
     {
       type: 'code',
       body: `int a = 7;
 int b = 2;
-System.out.println(a + b); // 9
-System.out.println(a / b); // 3
-System.out.println(a % b); // 1`
+System.out.println(a + b);
+System.out.println(a - b);
+System.out.println(a * b);
+System.out.println(a / b);
+System.out.println(a % b);`,
+      output: `9
+5
+14
+3
+1`
+    },
+    {
+      type: 'heading',
+      body: 'Integer division'
     },
     {
       type: 'text',
-      body: 'Dividing two `int` values gives an `int`, so the decimal part is dropped: `7 / 2` is `3`. Use a `double` on either side to keep decimals: `7 / 2.0` is `3.5`.'
+      body: `When both numbers are \`int\`, the answer is an \`int\` too, so the decimal part is thrown away. \`7 / 2\` is \`3\`, not \`3.5\`.
+
+Make at least one side a \`double\` to keep the decimals.`
     },
     {
-      type: 'text',
-      body: 'The `+` operator also joins text: `"Level " + 5` produces `"Level 5"`. Shortcuts save typing: `x += 3` means `x = x + 3`, and `x++` adds 1.'
+      type: 'code',
+      body: `System.out.println(7 / 2);
+System.out.println(7 / 2.0);`,
+      output: `3
+3.5`
     },
     {
       type: 'tip',
-      body: '`*`, `/` and `%` run before `+` and `-`. Add parentheses whenever the order is not obvious.'
+      body: 'The remainder operator answers questions like "is this number even?". A number `n` is even when `n % 2` equals `0`.'
+    },
+    {
+      type: 'heading',
+      body: 'Joining text'
+    },
+    {
+      type: 'text',
+      body: 'The `+` sign also **joins** text together, which is called **concatenation**. If one side is text, Java turns the other side into text as well.'
+    },
+    {
+      type: 'code',
+      body: `int level = 5;
+System.out.println("Level " + level);
+System.out.println("Total: " + 2 + 3);
+System.out.println("Total: " + (2 + 3));`,
+      output: `Level 5
+Total: 23
+Total: 5`
+    },
+    {
+      type: 'warning',
+      body: 'Java reads left to right. In the second line `"Total: " + 2` becomes text first, and then `3` is joined as text too, which gives `23`. Use parentheses when you want the math to happen first.'
+    },
+    {
+      type: 'heading',
+      body: 'Shortcut operators'
+    },
+    {
+      type: 'list',
+      items: [
+        '`x += 3` means `x = x + 3`.',
+        '`x -= 3` means `x = x - 3`.',
+        '`x++` adds 1 to `x`.',
+        '`x--` subtracts 1 from `x`.'
+      ]
+    },
+    {
+      type: 'code',
+      body: `int xp = 10;
+xp += 5;
+xp++;
+System.out.println(xp);`,
+      output: '16'
+    },
+    {
+      type: 'heading',
+      body: 'Order of operations'
+    },
+    {
+      type: 'text',
+      body: '`*`, `/` and `%` run before `+` and `-`, just like in school math. Parentheses always go first.'
+    },
+    {
+      type: 'code',
+      body: `System.out.println(2 + 3 * 4);
+System.out.println((2 + 3) * 4);`,
+      output: `14
+20`
+    },
+    {
+      type: 'tip',
+      body: 'When the order is not obvious, add parentheses. They cost nothing and make your code easier to read.'
+    },
+    {
+      type: 'heading',
+      body: 'Quick recap'
+    },
+    {
+      type: 'list',
+      items: [
+        'Use `+ - * / %` for arithmetic.',
+        'Two `int` values divide into an `int`.',
+        '`+` also joins text, and Java reads left to right.',
+        '`+=`, `-=`, `++` and `--` are shortcuts.'
+      ]
     }
   ],
   challenges: [

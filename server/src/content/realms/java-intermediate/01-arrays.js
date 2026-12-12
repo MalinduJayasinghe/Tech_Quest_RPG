@@ -5,35 +5,114 @@ module.exports = {
   sections: [
     {
       type: 'text',
-      body: 'An **array** holds several values of the same type in numbered slots. Counting starts at **0**, so the first slot is index 0.'
+      body: 'Picture your inventory as a row of numbered slots. You can look at slot 0, slot 1, slot 2 and so on. An **array** is exactly that: one variable that holds many values of the same type, each in its own numbered slot.'
+    },
+    {
+      type: 'heading',
+      body: 'Creating an array'
     },
     {
       type: 'code',
       body: `int[] scores = {10, 20, 30};
-String[] items = new String[3];   // 3 empty slots
+String[] heroes = {"Aria", "Zed", "Mira"};
+System.out.println(scores[0]);
+System.out.println(heroes[1]);`,
+      output: `10
+Zed`
+    },
+    {
+      type: 'list',
+      items: [
+        'The type has square brackets after it: `int[]` means "an array of ints".',
+        'The values go between curly braces, separated by commas.',
+        'Every slot holds the same type.'
+      ]
+    },
+    {
+      type: 'heading',
+      body: 'Indexes start at 0'
+    },
+    {
+      type: 'text',
+      body: `Each slot has a number called its **index**. Counting starts at **0**, so the first item is \`scores[0]\`, the second is \`scores[1]\`, and the last of three is \`scores[2]\`.
 
-System.out.println(scores[0]);    // 10
-scores[1] = 25;                   // change slot 1
-System.out.println(scores.length); // 3`
-    },
-    {
-      type: 'text',
-      body: '`length` is a field, so it has no brackets. The last valid index is `length - 1`. Reading outside the array throws an `ArrayIndexOutOfBoundsException`.'
-    },
-    {
-      type: 'text',
-      body: 'Loop over an array with a normal `for` loop when you need the index, or with a for-each loop when you only need the values.'
+Use an index on the left of \`=\` to replace what is in a slot.`
     },
     {
       type: 'code',
-      body: `int total = 0;
+      body: `int[] scores = {10, 20, 30};
+scores[1] = 25;
+System.out.println(scores[1]);`,
+      output: '25'
+    },
+    {
+      type: 'heading',
+      body: 'Making an empty array'
+    },
+    {
+      type: 'text',
+      body: 'Use `new` and a size when you do not know the values yet. `new int[5]` creates five slots. Number slots start at `0`, and text slots start as `null`, which means nothing is there yet.'
+    },
+    {
+      type: 'code',
+      body: `int[] slots = new int[5];
+System.out.println(slots[0]);
+System.out.println(slots.length);`,
+      output: `0
+5`
+    },
+    {
+      type: 'heading',
+      body: 'Length'
+    },
+    {
+      type: 'text',
+      body: '`length` tells you how many slots the array has. It is a field, so it has no brackets after it. The last valid index is always `length - 1`. The size of an array can never change after it is created.'
+    },
+    {
+      type: 'heading',
+      body: 'Looping over an array'
+    },
+    {
+      type: 'text',
+      body: 'Arrays and loops work well together. A normal `for` loop gives you the index. A **for-each** loop gives you each value directly. Read `for (int s : scores)` as "for each int `s` in `scores`".'
+    },
+    {
+      type: 'code',
+      body: `int[] scores = {10, 20, 30};
+int total = 0;
+for (int i = 0; i < scores.length; i++) {
+    total += scores[i];
+}
+System.out.println(total);
 for (int s : scores) {
-    total += s;
-}`
+    System.out.println(s);
+}`,
+      output: `60
+10
+20
+30`
+    },
+    {
+      type: 'warning',
+      body: 'Reading outside the array, such as `scores[3]` when there are only three slots, crashes the program with an `ArrayIndexOutOfBoundsException`. The last index is `length - 1`.'
     },
     {
       type: 'tip',
-      body: 'An array\'s size is fixed when it is created. If you need a list that grows, you will meet `ArrayList` in the Archmage\'s Tower.'
+      body: 'An array has a fixed size. When you need a list that can grow, you will meet `ArrayList` in the Archmage\'s Tower.'
+    },
+    {
+      type: 'heading',
+      body: 'Quick recap'
+    },
+    {
+      type: 'list',
+      items: [
+        'An array holds many values of one type.',
+        'Indexes start at 0 and end at `length - 1`.',
+        '`new int[5]` makes an empty array of five slots.',
+        'A for loop or a for-each loop visits every slot.'
+      ]
     }
   ],
   challenges: [

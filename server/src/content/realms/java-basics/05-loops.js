@@ -4,31 +4,124 @@ module.exports = {
   sections: [
     {
       type: 'text',
-      body: 'Loops repeat code. A `for` loop is ideal when you know how many times to repeat. It has three parts: a start, a condition and an update.'
+      body: 'A hero trains by repeating the same move again and again. A **loop** lets your program repeat code without you writing it out over and over.'
+    },
+    {
+      type: 'heading',
+      body: 'The for loop'
+    },
+    {
+      type: 'text',
+      body: 'Use a `for` loop when you know how many times to repeat. It has three parts inside the brackets, separated by semicolons.'
+    },
+    {
+      type: 'list',
+      items: [
+        '**Start**: `int i = 1` creates a counter that begins at 1.',
+        '**Condition**: `i <= 3` means the loop keeps going while this is true.',
+        '**Update**: `i++` runs after every round and adds 1 to the counter.'
+      ]
     },
     {
       type: 'code',
       body: `for (int i = 1; i <= 3; i++) {
     System.out.println("Round " + i);
-}
-// Round 1
-// Round 2
-// Round 3`
+}`,
+      output: `Round 1
+Round 2
+Round 3`
     },
     {
       type: 'text',
-      body: 'A `while` loop repeats as long as its condition stays `true`. Something inside the loop must eventually make the condition `false`, or it will run forever.'
+      body: 'Each trip through the block is called an **iteration**. After the third round `i` becomes 4, the condition is false, and the loop ends.'
+    },
+    {
+      type: 'heading',
+      body: 'The while loop'
+    },
+    {
+      type: 'text',
+      body: 'A `while` loop repeats as long as its condition stays true. Use it when you do not know in advance how many rounds you need.'
     },
     {
       type: 'code',
       body: `int hp = 3;
 while (hp > 0) {
+    System.out.println("HP: " + hp);
     hp--;
-}`
+}
+System.out.println("Defeated!");`,
+      output: `HP: 3
+HP: 2
+HP: 1
+Defeated!`
+    },
+    {
+      type: 'warning',
+      body: 'Something inside the loop must eventually make the condition false. Without `hp--` this loop would never stop. That is called an **infinite loop**.'
+    },
+    {
+      type: 'heading',
+      body: 'break and continue'
+    },
+    {
+      type: 'list',
+      items: [
+        '`break` leaves the loop immediately.',
+        '`continue` skips the rest of this round and jumps to the next one.'
+      ]
+    },
+    {
+      type: 'code',
+      body: `for (int i = 1; i <= 5; i++) {
+    if (i == 2) {
+        continue;
+    }
+    if (i == 4) {
+        break;
+    }
+    System.out.println(i);
+}`,
+      output: `1
+3`
+    },
+    {
+      type: 'text',
+      body: 'Round 1 prints. Round 2 is skipped by `continue`. Round 3 prints. Round 4 hits `break`, so the loop ends before round 5.'
+    },
+    {
+      type: 'heading',
+      body: 'Adding things up'
+    },
+    {
+      type: 'text',
+      body: 'Loops are often used to build up a result, such as a total. Create a variable before the loop and update it inside.'
+    },
+    {
+      type: 'code',
+      body: `int total = 0;
+for (int i = 1; i <= 5; i++) {
+    total += i;
+}
+System.out.println(total);`,
+      output: '15'
     },
     {
       type: 'tip',
-      body: '`break` leaves a loop immediately. `continue` skips to the next round.'
+      body: 'Not sure which loop to use? Use `for` when you can count the rounds, and `while` when you repeat until something changes.'
+    },
+    {
+      type: 'heading',
+      body: 'Quick recap'
+    },
+    {
+      type: 'list',
+      items: [
+        '`for` has a start, a condition and an update.',
+        '`while` repeats as long as its condition is true.',
+        'Make sure a loop can finish, or it runs forever.',
+        '`break` ends a loop, and `continue` skips to the next round.'
+      ]
     }
   ],
   challenges: [

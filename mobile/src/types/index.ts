@@ -84,10 +84,11 @@ export interface Realm {
   lessons: LessonSummary[]
 }
 
-export interface LessonSection {
-  type: 'text' | 'code' | 'tip'
-  body: string
-}
+/** One block of a lesson page. `code` can show the program's output under the code. */
+export type LessonSection =
+  | { type: 'text' | 'heading' | 'tip' | 'warning'; body: string }
+  | { type: 'code'; body: string; output?: string }
+  | { type: 'list'; items: string[] }
 
 interface ChallengeBase {
   id: string

@@ -4,7 +4,7 @@ const { validateChallenge, toPublicChallenge } = require('../challenges')
 
 const REALMS_DIR = path.join(__dirname, 'realms')
 const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/
-const SECTION_TYPES = ['text', 'code', 'tip']
+const SECTION_TYPES = ['text', 'heading', 'list', 'code', 'tip', 'warning']
 const DEFAULT_LESSON_BONUS_XP = 25
 
 function validateRealm(realm, folder) {
@@ -34,8 +34,14 @@ function validateLesson(lesson, where) {
     lesson.sections.forEach((s, i) => {
       if (!s || !SECTION_TYPES.includes(s.type)) {
         errors.push(`${where}: sections[${i}].type must be one of ${SECTION_TYPES.join(', ')}`)
+      } else if (s.type === 'list') {
+        const ok = Array.isArray(s.items) && s.items.length > 0 && s.items.length <= 12 && s.items.every((x) => typeof x === 'string' && x.trim())
+        if (!ok) errors.push(`${where}: sections[${i}].items must be 1-12 non-empty strings`)
       } else if (typeof s.body !== 'string' || !s.body.trim()) {
         errors.push(`${where}: sections[${i}].body is required`)
+      }
+      if (s && s.output !== undefined && (s.type !== 'code' || typeof s.output !== 'string' || !s.output.trim())) {
+        errors.push(`${where}: sections[${i}].output is only for code sections and must be text`)
       }
     })
   }

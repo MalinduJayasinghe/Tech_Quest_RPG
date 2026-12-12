@@ -4,30 +4,115 @@ module.exports = {
   sections: [
     {
       type: 'text',
-      body: 'A **method** is a named block of code you can run whenever you need it. It can take **parameters** as input and send back a **return value**.'
+      body: 'A wizard does not learn a spell again every time. They write it in a spellbook and cast it whenever it is needed. A **method** is a spell: a named block of code that you can run whenever you like.'
+    },
+    {
+      type: 'heading',
+      body: 'Why use methods?'
+    },
+    {
+      type: 'list',
+      items: [
+        '**Reuse**: write the code once and use it many times.',
+        '**Organise**: small named pieces are easier to read than one huge block.',
+        '**Fix once**: change the method and every place that uses it gets the fix.'
+      ]
+    },
+    {
+      type: 'heading',
+      body: 'The parts of a method'
     },
     {
       type: 'code',
       body: `public static int damage(int power, int bonus) {
     return power + bonus;
-}
-
-public static void main(String[] args) {
-    int hit = damage(10, 5);
-    System.out.println(hit); // 15
 }`
     },
     {
-      type: 'text',
-      body: 'A method header has a return type (`int`), a name (`damage`) and a parameter list (`int power, int bonus`). Use `void` when the method returns nothing. The `return` statement ends the method and hands the value back.'
+      type: 'list',
+      items: [
+        '`public static` can be copied for now. You will learn what they mean in the classes lessons.',
+        '`int` is the **return type**: the kind of value the method gives back.',
+        '`damage` is the **name** of the method.',
+        '`(int power, int bonus)` are the **parameters**: the inputs the method needs.',
+        '`return` sends the result back and ends the method.'
+      ]
+    },
+    {
+      type: 'heading',
+      body: 'Calling a method'
     },
     {
       type: 'text',
-      body: 'When you call a method, the arguments are matched to the parameters in order. Variables declared inside a method only exist inside that method.'
+      body: 'To run a method you **call** it: write its name and give values in brackets. Those values are the **arguments**, and they are matched to the parameters in order.'
+    },
+    {
+      type: 'code',
+      body: `public class Main {
+    public static int damage(int power, int bonus) {
+        return power + bonus;
+    }
+
+    public static void main(String[] args) {
+        int hit = damage(10, 5);
+        System.out.println(hit);
+    }
+}`,
+      output: '15'
+    },
+    {
+      type: 'text',
+      body: 'Here `power` becomes `10` and `bonus` becomes `5`. The method returns `15`, which is stored in `hit`.'
+    },
+    {
+      type: 'heading',
+      body: 'Methods that return nothing'
+    },
+    {
+      type: 'text',
+      body: 'Use `void` as the return type when a method only does something, such as printing, and has nothing to give back.'
+    },
+    {
+      type: 'code',
+      body: `public class Main {
+    static void greet(String name) {
+        System.out.println("Welcome, " + name + "!");
+    }
+
+    public static void main(String[] args) {
+        greet("Aria");
+    }
+}`,
+      output: 'Welcome, Aria!'
+    },
+    {
+      type: 'heading',
+      body: 'Scope'
+    },
+    {
+      type: 'text',
+      body: 'A variable created inside a method only exists inside that method. This is called **scope**. Code outside the method cannot see it.'
+    },
+    {
+      type: 'warning',
+      body: 'If a method has a return type like `int`, every path through it must end with a `return`. A missing `return` is a compile error.'
     },
     {
       type: 'tip',
-      body: 'Name methods with verbs: `calculateDamage`, `printScore`.'
+      body: 'Name methods with verbs, such as `calculateDamage` or `printScore`. Clear names make your code read like a story.'
+    },
+    {
+      type: 'heading',
+      body: 'Quick recap'
+    },
+    {
+      type: 'list',
+      items: [
+        'A method is a named block of code you can call again and again.',
+        'Parameters are inputs and the return value is the output.',
+        '`void` means the method gives nothing back.',
+        'Variables inside a method stay inside that method.'
+      ]
     }
   ],
   challenges: [

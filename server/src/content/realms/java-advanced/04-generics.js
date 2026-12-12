@@ -5,11 +5,27 @@ module.exports = {
   sections: [
     {
       type: 'text',
-      body: '**Generics** let you write code once and use it with different types while the compiler still checks them. The letter in angle brackets, usually `T`, is a placeholder for a type chosen later.'
+      body: 'A magic pouch can hold anything, but you need to know **what** is inside when you reach in. **Generics** let you write one class or method that works with many types while the compiler still checks that you use them correctly.'
+    },
+    {
+      type: 'heading',
+      body: 'A generic class'
+    },
+    {
+      type: 'text',
+      body: 'The letter in angle brackets, usually `T`, is a **type parameter**: a placeholder for a real type that is chosen later.'
     },
     {
       type: 'code',
-      body: `class Pouch<T> {
+      body: `public class Main {
+    public static void main(String[] args) {
+        Pouch<String> p = new Pouch<>();
+        p.put("Ruby");
+        System.out.println(p.take());
+    }
+}
+
+class Pouch<T> {
     private T item;
 
     void put(T item) {
@@ -19,30 +35,83 @@ module.exports = {
     T take() {
         return item;
     }
-}`
+}`,
+      output: 'Ruby'
     },
     {
-      type: 'code',
-      body: `Pouch<String> a = new Pouch<>();
-a.put("Ruby");
-String s = a.take();   // no cast needed
-
-Pouch<Integer> b = new Pouch<>();
-b.put(5);`
+      type: 'list',
+      items: [
+        '`class Pouch<T>` says that Pouch works with some type `T`.',
+        '`Pouch<String>` fills in `T` with `String`, so `put` accepts only Strings and `take` gives back a String.',
+        'You never need to convert the result, because Java already knows its type.'
+      ]
+    },
+    {
+      type: 'heading',
+      body: 'The compiler protects you'
     },
     {
       type: 'text',
-      body: 'Mistakes are caught before the program runs: `a.put(5)` does not compile because `a` only accepts `String`. Methods can be generic too.'
+      body: 'A `Pouch<String>` will refuse a number. The mistake is found while you write the code, not while the game is running. You have already used generics without knowing it: `ArrayList<String>` is a generic class.'
+    },
+    {
+      type: 'heading',
+      body: 'Generic methods'
+    },
+    {
+      type: 'text',
+      body: 'A method can have its own type parameter, written before the return type.'
     },
     {
       type: 'code',
-      body: `static <T> void show(T value) {
-    System.out.println("Item: " + value);
-}`
+      body: `public class Main {
+    static <T> void show(T value) {
+        System.out.println("Item: " + value);
+    }
+
+    public static void main(String[] args) {
+        show("Sword");
+        show(42);
+    }
+}`,
+      output: `Item: Sword
+Item: 42`
+    },
+    {
+      type: 'text',
+      body: 'One method handles a String and a number. The same code works for every type.'
+    },
+    {
+      type: 'heading',
+      body: 'Why use generics?'
+    },
+    {
+      type: 'list',
+      items: [
+        'Type mistakes are caught when you compile.',
+        'You write the code once and reuse it for many types.',
+        'No manual conversions are needed when reading values back.'
+      ]
+    },
+    {
+      type: 'warning',
+      body: 'Generics work with objects only, so write `Pouch<Integer>`, never `Pouch<int>`.'
     },
     {
       type: 'tip',
-      body: 'Generics work with objects only, so write `Pouch<Integer>`, never `Pouch<int>`.'
+      body: 'Short single letters are the convention: `T` for type, `E` for element, `K` and `V` for key and value.'
+    },
+    {
+      type: 'heading',
+      body: 'Quick recap'
+    },
+    {
+      type: 'list',
+      items: [
+        '`<T>` is a placeholder for a type.',
+        '`Pouch<String>` chooses the type when you use the class.',
+        'Generics make code reusable and type safe.'
+      ]
     }
   ],
   challenges: [

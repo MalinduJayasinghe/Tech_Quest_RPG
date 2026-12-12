@@ -4,41 +4,107 @@ module.exports = {
   sections: [
     {
       type: 'text',
-      body: 'Java converts a smaller number type to a bigger one for you (`int` to `double`). Going the other way can lose information, so you must ask for it with a **cast** written in brackets.'
+      body: 'An alchemist pours a potion into a different bottle. Sometimes it fits, and sometimes it spills. Converting a value from one number type to another works the same way and is called **type casting**.'
+    },
+    {
+      type: 'heading',
+      body: 'Widening: automatic'
+    },
+    {
+      type: 'text',
+      body: 'Going from a smaller type to a bigger one is safe, so Java does it for you. An `int` fits inside a `double`, so no special code is needed.'
     },
     {
       type: 'code',
       body: `int big = 5;
-double wide = big;          // 5.0 (automatic)
-
-double price = 9.7;
-int whole = (int) price;    // 9 (the decimals are cut off, not rounded)`
+double wide = big;
+System.out.println(wide);`,
+      output: '5.0'
+    },
+    {
+      type: 'heading',
+      body: 'Narrowing: you must ask'
     },
     {
       type: 'text',
-      body: 'Dividing two `int` values gives an `int`: the decimals are dropped. Make one side a `double` to keep them.'
+      body: 'Going from a bigger type to a smaller one can lose information, so Java makes you ask for it with a **cast**: the target type in brackets in front of the value.'
     },
     {
       type: 'code',
-      body: `System.out.println(7 / 2);     // 3
-System.out.println(7 / 2.0);   // 3.5`
+      body: `double price = 9.7;
+int whole = (int) price;
+System.out.println(whole);`,
+      output: '9'
+    },
+    {
+      type: 'warning',
+      body: 'A cast to `int` cuts off the decimals. It does not round. `(int) 9.99` is `9`.'
+    },
+    {
+      type: 'heading',
+      body: 'Integer division, again'
     },
     {
       type: 'text',
-      body: 'The `Math` class is a toolbox of ready-made helpers:'
+      body: 'Casting is also how you keep decimals when dividing two `int` values: cast one of them to `double` first.'
     },
     {
       type: 'code',
-      body: `Math.max(3, 8)    // 8
-Math.min(3, 8)    // 3
-Math.abs(-5)      // 5
-Math.sqrt(16)     // 4.0
-Math.pow(2, 3)    // 8.0
-Math.round(2.6)   // 3`
+      body: `int hits = 7;
+int rounds = 2;
+System.out.println(hits / rounds);
+System.out.println((double) hits / rounds);`,
+      output: `3
+3.5`
+    },
+    {
+      type: 'heading',
+      body: 'The Math toolbox'
+    },
+    {
+      type: 'text',
+      body: 'Java comes with a ready-made class called `Math` full of helpful methods. You do not need to import anything to use it.'
+    },
+    {
+      type: 'list',
+      items: [
+        '`Math.max(3, 8)` gives the bigger value: `8`.',
+        '`Math.min(3, 8)` gives the smaller value: `3`.',
+        '`Math.abs(-5)` removes the minus sign: `5`.',
+        '`Math.sqrt(16)` is the square root: `4.0`.',
+        '`Math.pow(2, 3)` is 2 to the power of 3: `8.0`.',
+        '`Math.round(2.6)` rounds to the nearest whole number: `3`.'
+      ]
+    },
+    {
+      type: 'code',
+      body: `System.out.println(Math.max(3, 8));
+System.out.println(Math.abs(-5));
+System.out.println(Math.sqrt(16));
+System.out.println(Math.pow(2, 3));
+System.out.println(Math.round(2.6));`,
+      output: `8
+5
+4.0
+8.0
+3`
     },
     {
       type: 'tip',
-      body: '`Math.random()` gives a number from 0.0 up to, but not including, 1.0. Multiply it to get a bigger range.'
+      body: '`Math.random()` gives a number from 0.0 up to, but not including, 1.0. Multiply it to get a bigger range. A dice roll is `(int) (Math.random() * 6) + 1`.'
+    },
+    {
+      type: 'heading',
+      body: 'Quick recap'
+    },
+    {
+      type: 'list',
+      items: [
+        'Smaller to bigger types converts automatically.',
+        'Bigger to smaller types needs a cast like `(int)`.',
+        'A cast cuts off decimals instead of rounding.',
+        '`Math` has helpers such as `max`, `min`, `abs`, `sqrt`, `pow` and `round`.'
+      ]
     }
   ],
   challenges: [

@@ -4,7 +4,15 @@ module.exports = {
   sections: [
     {
       type: 'text',
-      body: 'When one value can lead to many different actions, `switch` is tidier than a long chain of `if` statements. It compares the value with each `case` label and runs the one that matches.'
+      body: 'Sometimes one value can lead to many different paths, like a crossroads with many signposts. You could write a long chain of `if` statements, but `switch` keeps it neat.'
+    },
+    {
+      type: 'heading',
+      body: 'The switch statement'
+    },
+    {
+      type: 'text',
+      body: 'A `switch` compares one value with several `case` labels and runs the code under the one that matches.'
     },
     {
       type: 'code',
@@ -18,26 +26,99 @@ switch (day) {
         break;
     default:
         System.out.println("Other");
-}
-// Tue`
+}`,
+      output: 'Tue'
+    },
+    {
+      type: 'list',
+      items: [
+        '`switch (day)` chooses the value to test.',
+        '`case 2:` is a label. The code below it runs when `day` equals 2.',
+        '`break;` ends the case and leaves the switch.',
+        '`default:` runs when no case matches. It is optional but useful.'
+      ]
+    },
+    {
+      type: 'heading',
+      body: 'Fall-through'
     },
     {
       type: 'text',
-      body: '`break` ends the case. Without it Java keeps running the next case too, which is called **fall-through**. `default` runs when no case matches.'
+      body: 'If you forget `break`, Java keeps running the next case as well, even when it does not match. This is called **fall-through**.'
+    },
+    {
+      type: 'code',
+      body: `int n = 1;
+switch (n) {
+    case 1:
+        System.out.println("A");
+    case 2:
+        System.out.println("B");
+        break;
+    case 3:
+        System.out.println("C");
+}`,
+      output: `A
+B`
+    },
+    {
+      type: 'tip',
+      body: 'Fall-through is sometimes useful on purpose, for example when two cases should do the same thing. Add a comment when you do it, so readers know it was not a mistake.'
+    },
+    {
+      type: 'heading',
+      body: 'switch with text'
     },
     {
       type: 'text',
-      body: 'The **ternary operator** is a one-line `if`/`else` that produces a value: `condition ? valueIfTrue : valueIfFalse`.'
+      body: 'A switch works with `String` values too.'
+    },
+    {
+      type: 'code',
+      body: `String role = "mage";
+switch (role) {
+    case "warrior":
+        System.out.println("Strong");
+        break;
+    case "mage":
+        System.out.println("Clever");
+        break;
+    default:
+        System.out.println("Unknown");
+}`,
+      output: 'Clever'
+    },
+    {
+      type: 'heading',
+      body: 'The ternary operator'
+    },
+    {
+      type: 'text',
+      body: 'The **ternary operator** is a one-line if/else that produces a value. It reads: condition, then `?`, the value if true, then `:`, the value if false.'
     },
     {
       type: 'code',
       body: `int hp = 40;
 String state = (hp > 0) ? "alive" : "down";
-// state is "alive"`
+System.out.println(state);`,
+      output: 'alive'
     },
     {
-      type: 'tip',
-      body: 'Forgetting `break` is the classic switch bug. If two cases should share code, leaving out `break` on purpose is fine, but add a comment.'
+      type: 'warning',
+      body: 'Keep ternary expressions short. If you need more than one condition, a regular `if` statement is easier to read.'
+    },
+    {
+      type: 'heading',
+      body: 'Quick recap'
+    },
+    {
+      type: 'list',
+      items: [
+        '`switch` picks one path based on a value.',
+        '`break` stops the fall-through.',
+        '`default` handles everything else.',
+        '`condition ? a : b` is a compact if/else.'
+      ]
     }
   ],
   challenges: [

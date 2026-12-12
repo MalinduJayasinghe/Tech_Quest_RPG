@@ -157,7 +157,7 @@ The following section is reserved for screenshots of the latest version of the a
 
 ### 3.7 Quest System
 
-![Tech Quest RPG Quest System](readme-assets/quest-screen.png)
+![Tech Quest RPG Quest System](readme-assets/quests-screen.png)
 
 
 

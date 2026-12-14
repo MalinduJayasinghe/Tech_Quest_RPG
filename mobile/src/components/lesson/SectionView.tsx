@@ -5,7 +5,6 @@ import { CodeScroll } from './CodeScroll'
 import { Colors, Radius } from '@/constants/theme'
 import type { LessonSection } from '@/types'
 
-/** A tinted box with an emoji, used for tips and warnings. */
 function Callout({ emoji, label, border, tint, children }: { emoji: string; label: string; border: string; tint: string; children: string }) {
   return (
     <View

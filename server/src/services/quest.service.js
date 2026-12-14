@@ -29,7 +29,6 @@ function serializeQuest(quest, today) {
   }
 }
 
-/** The numbers the app needs to show the Roll button correctly. */
 async function questMeta(userId, day) {
   const [activeCount, rollsToday] = await Promise.all([
     Quest.countDocuments({ user: userId, status: ACTIVE }),
@@ -53,10 +52,7 @@ async function checkIn(user, quest, day) {
   return xp
 }
 
-/**
- * Finishing a lesson completes the quests tied to it. A quest rolled for one lesson is a
- * one-off, so it is retired afterwards and the player can roll something new.
- */
+
 async function completeLinkedQuests(user, lessonId, day) {
   const quests = await Quest.find({ user: user._id, lessonId, status: ACTIVE })
   const done = []

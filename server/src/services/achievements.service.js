@@ -1,14 +1,3 @@
-/**
- * Achievements (badges).
- *
- * Nothing is stored: every badge is derived from data that already exists (progress,
- * quests, streak, XP), so badges can be added or tuned without a database migration.
- * `evaluateAchievements` is a pure function of a stats object, which keeps it easy to test.
- *
- * A definition counts one stat towards a fixed `target`. Two special forms exist:
- *  - `targetFrom`: the target comes from the stats (for example the number of lessons that exist)
- *  - `realm`: the badge is earned by finishing every lesson of one realm
- */
 const Progress = require('../models/Progress')
 const Quest = require('../models/Quest')
 const Mistake = require('../models/Mistake')

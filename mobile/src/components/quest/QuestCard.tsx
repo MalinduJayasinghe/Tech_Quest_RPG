@@ -10,7 +10,6 @@ interface Props {
   quest: Quest
   busy: boolean
   onComplete: (id: string) => void
-  /** When given, an "Abandon" link is shown. The Home tab leaves it out. */
   onAbandon?: (quest: Quest) => void
 }
 

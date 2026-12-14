@@ -1,8 +1,4 @@
-/**
- * Account management: forgot password, change name, delete account.
- * The functions take what they need as arguments (the mail sender, the clock), so tests can
- * run them without sending email or waiting.
- */
+
 const bcrypt = require('bcryptjs')
 const User = require('../models/User')
 const Quest = require('../models/Quest')

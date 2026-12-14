@@ -1,13 +1,4 @@
-/**
- * Mistake memory.
- *
- * Every first-time wrong answer in a lesson is remembered. Later the player is asked those
- * challenges again, spaced out over different days, to prove the lesson really sank in:
- *   - a correct review moves the challenge to tomorrow,
- *   - a second correct review (on another day) masters it and removes it from the pile,
- *   - a wrong review sends it back to the start.
- * The rules are pure functions (isDue, sortForReview, applyReview) so they are easy to test.
- */
+
 const Mistake = require('../models/Mistake')
 const { getContent } = require('../content')
 const { gradeChallenge, toPublicChallenge } = require('../challenges')

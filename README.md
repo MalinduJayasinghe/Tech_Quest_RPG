@@ -866,6 +866,297 @@ The next lesson becomes available after the required previous lesson is complete
 
 Progress through a subsequent realm requires completion of the preceding realm.
 
+## 11.4 Adding New Lessons and Realms
+
+All learning content is plain JavaScript files stored on the server. Adding a lesson or a realm normally means **creating one new file**. No database change and no mobile application change is needed, because the mobile app renders whatever the API sends.
+
+### 11.4.1 How Content Is Loaded
+
+When the backend first needs lesson data, `server/src/content/index.js`:
+
+1. Reads every folder inside `server/src/content/realms/`.
+2. Loads and validates each folder's `realm.js`.
+3. Loads and validates every other `.js` file in that folder as a lesson.
+4. Builds the realm list and a lesson lookup, then caches both in memory.
+
+If any realm, lesson, or challenge is invalid, the backend throws an error that lists **every** problem found. The server will not serve broken content.
+
+Correct answers and explanations are never sent to the mobile app before a player answers. The `toPublicLesson` and `toPublicChallenge` functions remove them, and the explanation is returned only in the answer response.
+
+### 11.4.2 File and Folder Structure
+
+```text
+server/src/content/realms/
+├── java-basics/
+│   ├── realm.js                  # Realm information
+│   ├── 01-hello-world.js         # Lesson 1
+│   ├── 02-variables.js           # Lesson 2
+│   └── ...
+├── java-intermediate/
+│   ├── realm.js
+│   ├── 01-arrays.js
+│   └── ...
+└── java-advanced/
+    ├── realm.js
+    ├── 01-polymorphism.js
+    └── ...
+```
+
+| Item                  | Meaning                                                                                  |
+| --------------------- | ---------------------------------------------------------------------------------------- |
+| Folder                | One realm. The folder name becomes the realm `id`.                                       |
+| `realm.js`            | Required in every realm folder. Describes the realm. It is not treated as a lesson.      |
+| Any other `.js` file  | One lesson. Files that do not end in `.js` are ignored.                                  |
+
+Naming rules:
+
+- Realm folder names must be lowercase words separated by hyphens, for example `java-expert`.
+- Lesson files are named `NN-slug.js`, for example `09-arrays-intro.js`.
+- Always use **zero-padded** numbers (`01`, `02`, ... `10`). Files are sorted alphabetically, so `10-` would otherwise be sorted before `2-`.
+
+### 11.4.3 How Order Works
+
+There are two separate orderings.
+
+**Lesson order inside a realm**
+
+- Lesson files are sorted alphabetically by filename.
+- The lesson's `order` is its position in that sorted list, starting at `1`.
+- The number in the filename only controls the sorting. It is not stored as the order.
+- A lesson opens when the lesson before it is completed. The first lesson of a realm opens when every lesson in the previous realm is completed.
+
+**Realm order**
+
+- Realms are sorted by the numeric `order` value in each `realm.js`.
+- The first realm is always open.
+- A later realm opens only when every lesson in the realm before it is completed.
+
+| Realm               | `order` |
+| ------------------- | ------- |
+| `java-basics`       | `1`     |
+| `java-intermediate` | `2`     |
+| `java-advanced`     | `3`     |
+
+> **Tip:** Add new lessons at the **end** of a realm whenever possible. Inserting a lesson in the middle shifts the position of every lesson after it, which changes the unlock chain for players who are partway through the realm.
+
+### 11.4.4 Variables Derived Automatically
+
+These values are created by the loader. They do not need to be written in the lesson file.
+
+| Variable   | Where it comes from                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------------------ |
+| `realmId`  | The name of the realm folder.                                                                                |
+| `order`    | The position of the lesson file in the sorted list of its realm folder (starting at 1).                      |
+| `id`       | `<realm-folder>-<filename without the number prefix and .js>`, for example `java-basics-hello-world`.        |
+| `xpBonus`  | Defaults to `25` if the lesson does not set one.                                                             |
+
+> **Important:** Player progress is stored against the lesson `id`. If a lesson file is renamed, its generated `id` changes and existing progress for that lesson is no longer matched. To rename a file safely, set an explicit `id` in the lesson file with the original value.
+
+### 11.4.5 Realm File Reference (`realm.js`)
+
+```js
+module.exports = {
+  title: 'Java Expert: Dragon Keep',
+  tagline: 'Face the hardest bosses',
+  icon: '🐉',
+  order: 4
+}
+```
+
+| Field     | Type   | Required | Description                                           |
+| --------- | ------ | -------- | ----------------------------------------------------- |
+| `title`   | string | Yes      | Realm name shown on the learning map.                 |
+| `tagline` | string | Yes      | Short description shown under the title.              |
+| `icon`    | string | Yes      | Emoji or symbol shown for the realm.                  |
+| `order`   | number | Yes      | Position of the realm on the learning map.            |
+
+### 11.4.6 Lesson File Reference
+
+Each lesson file exports one object.
+
+| Field        | Type            | Required | Description                                                                 |
+| ------------ | --------------- | -------- | --------------------------------------------------------------------------- |
+| `title`      | string          | Yes      | Lesson name.                                                                |
+| `summary`    | string          | Yes      | One-line description shown on the learning map.                             |
+| `sections`   | array           | Yes      | Teaching content. Must contain at least one section.                        |
+| `challenges` | array           | Yes      | Practice questions. Must contain at least one challenge.                    |
+| `xpBonus`    | integer (>= 0)  | No       | Bonus XP awarded when the lesson is completed. Default `25`.                |
+| `id`         | string (slug)   | No       | Overrides the generated lesson id. Lowercase words separated by hyphens.    |
+
+### 11.4.7 Section Types
+
+Each entry in `sections` has a `type`.
+
+| Type      | Fields                              | Purpose                                                                         |
+| --------- | ----------------------------------- | ------------------------------------------------------------------------------- |
+| `text`    | `body`                              | A paragraph of explanation.                                                     |
+| `heading` | `body`                              | A section title.                                                                |
+| `list`    | `items` (1 to 12 non-empty strings) | A bullet list. Uses `items` instead of `body`.                                  |
+| `code`    | `body`, optional `output`           | A code example. `output` is the text the code prints, shown under the example.  |
+| `tip`     | `body`                              | A highlighted hint.                                                             |
+| `warning` | `body`                              | A highlighted warning.                                                          |
+
+Notes:
+
+- `output` is only allowed on `code` sections and must be non-empty text.
+- Existing lessons use inline formatting inside text, such as `**bold**` for key terms and backticks for inline code.
+
+### 11.4.8 Challenge Types
+
+Every challenge is an object inside the lesson's `challenges` array.
+
+**Fields shared by all challenge types**
+
+| Field         | Type                | Required | Description                                                                 |
+| ------------- | ------------------- | -------- | --------------------------------------------------------------------------- |
+| `id`          | string              | Yes      | Unique inside its lesson. Letters, numbers, `_` and `-` only (`c1`, `c2`).  |
+| `type`        | string              | Yes      | One of the five types below.                                                |
+| `prompt`      | string              | Yes      | The question shown to the player.                                           |
+| `explanation` | string              | Yes      | Shown after the player answers.                                             |
+| `hint`        | string              | No       | Optional help for the player.                                               |
+| `code`        | string              | No*      | Code shown with the question. *Required for `fill_blank`.                   |
+| `xp`          | integer (1 to 50)   | No       | XP for solving the challenge. Default `10`.                                 |
+
+**The five challenge types**
+
+| Type              | Extra fields                                       | What the player does                           | How it is graded                                                                              |
+| ----------------- | -------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `multiple_choice` | `options` (2 to 5 strings), `answer` (index)       | Taps one option.                               | Correct if the chosen index equals `answer`. Indexes start at `0`.                            |
+| `fill_blank`      | `code` containing `___`, `answers`, `placeholder`  | Types the missing text.                        | Correct if the text matches any entry in `answers`.                                           |
+| `predict_output`  | `answers`, optional `placeholder`                  | Types what the code prints.                    | Correct if the text matches any entry in `answers`. Multi-line answers use `\n`.              |
+| `order_lines`     | `lines` (2 to 8 strings)                           | Arranges shuffled lines into the right order.  | `lines` is written in the **correct** order. The app shuffles it. Correct if the order matches. |
+| `bug_hunt`        | `lines` (3 to 12 strings), `bugLine` (index)       | Taps the line that contains the bug.           | Correct if the tapped line index equals `bugLine`. Indexes start at `0`.                      |
+
+Additional behaviour:
+
+- `answers` (used by `fill_blank` and `predict_output`) must be a non-empty array of non-empty strings. List every accepted spelling, for example `['println', 'print']`.
+- Text answers are compared after trimming each line and collapsing repeated spaces, so extra spaces do not make an answer wrong.
+- Text answers are case-sensitive by default. Set `caseSensitive: false` on the challenge to ignore case.
+- Text answers longer than 500 characters are marked wrong.
+- `placeholder` is the grey hint text in the input box. It defaults to `Fill the blank` for `fill_blank` and `Type the output` for `predict_output`.
+- `predict_output` shows a multi-line input automatically when any accepted answer contains a line break.
+- `order_lines` never shows the already-solved order as the starting layout when the lines are different from each other.
+
+**Scoring**
+
+- Each challenge awards its `xp` the first time it is solved.
+- Completing every challenge in a lesson awards the lesson's `xpBonus`.
+- Stars are based on wrong attempts across the lesson: no mistakes gives 3 stars, up to 2 mistakes gives 2 stars, and more gives 1 star.
+
+### 11.4.9 Step-by-Step: Add a Lesson to an Existing Realm
+
+1. Open the realm folder, for example `server/src/content/realms/java-basics/`.
+2. Create the next numbered file, for example `09-arrays-intro.js`.
+3. Export the lesson object:
+
+```js
+module.exports = {
+  title: 'Treasure Chest: Arrays',
+  summary: 'Store many values in one variable.',
+  xpBonus: 30,
+  sections: [
+    {
+      type: 'text',
+      body: 'An **array** holds several values of the same type in one variable.'
+    },
+    {
+      type: 'code',
+      body: `int[] scores = {10, 20, 30};
+System.out.println(scores[0]);`,
+      output: '10'
+    },
+    {
+      type: 'tip',
+      body: 'Array positions start at 0, not 1.'
+    }
+  ],
+  challenges: [
+    {
+      id: 'c1',
+      type: 'multiple_choice',
+      prompt: 'Which index holds the first element of an array?',
+      options: ['0', '1', '-1', 'It depends'],
+      answer: 0,
+      explanation: 'Java arrays are zero-indexed, so the first element is at index 0.'
+    },
+    {
+      id: 'c2',
+      type: 'predict_output',
+      prompt: 'What does this code print?',
+      code: `int[] n = {4, 5, 6};
+System.out.println(n[2]);`,
+      answers: ['6'],
+      explanation: 'Index 2 is the third element.'
+    }
+  ]
+}
+```
+
+4. Validate the content:
+
+```bash
+cd server
+npm run validate:content
+```
+
+5. Restart the backend (see 11.4.12). The lesson appears on the learning map the next time the app loads it.
+
+### 11.4.10 Step-by-Step: Add a New Realm
+
+1. Create a new folder inside `server/src/content/realms/`, for example `java-expert`.
+2. Create `realm.js` inside it (see 11.4.5). Choose an `order` higher than the existing realms.
+3. Add lesson files named `01-first-lesson.js`, `02-second-lesson.js`, and so on.
+4. Run `npm run validate:content` and restart the backend.
+
+The new realm unlocks once every lesson in the realm before it has been completed.
+
+### 11.4.11 Content Commands
+
+Run these from the `server` directory.
+
+| Command                    | Purpose                                                                                                                       |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `npm run validate:content` | Loads every realm and lesson, checks all rules in this section, and prints each lesson with its challenge count. Exits with an error and a list of problems if anything is invalid. |
+| `npm run verify:java`      | Runs the Java code in lessons and checks that the `output` shown under each `code` section, and the `answers` of each `predict_output` challenge, match what Java really prints. Requires a JDK (11 or newer) on the PATH. |
+| `npm test`                 | Runs the automated test suite, including content tests for valid content, unique lesson ids, lesson numbering, and hidden answers. |
+| `npm run dev`              | Starts the backend in watch mode.                                                                                             |
+| `npm start`                | Starts the backend normally.                                                                                                  |
+
+For `verify:java`, a code example that does not contain a `class` is automatically wrapped in a `Main` class with the common `java.util` imports, so short snippets can be written without boilerplate.
+
+### 11.4.12 Rules and Checklist
+
+Rules enforced by validation:
+
+- Every realm folder has a `realm.js` with `title`, `tagline`, `icon`, and a numeric `order`.
+- Every lesson has a `title`, a `summary`, at least one section, and at least one challenge.
+- Every lesson `id` is unique across the whole project and uses lowercase words separated by hyphens.
+- Challenge `id` values are unique inside their lesson.
+- Every challenge has a `prompt` and an `explanation`, and meets the rules for its type.
+- `xp` is a whole number from 1 to 50. `xpBonus` is a whole number of 0 or more.
+
+Before committing a new lesson:
+
+- [ ] The file is in the correct realm folder and uses a zero-padded number prefix.
+- [ ] `npm run validate:content` passes.
+- [ ] `npm test` passes.
+- [ ] `npm run verify:java` passes if the lesson contains runnable Java code (optional if no JDK is installed).
+- [ ] The backend has been restarted so the cached content is refreshed.
+
+The content is cached in memory after it is first loaded, so changes are not visible until the backend restarts. `npm run dev` uses Node's watch mode, which restarts on edits to files that were already loaded. A brand-new lesson file may need a manual restart.
+
+### 11.4.13 Adding a New Challenge Type
+
+The five existing types cover most lessons. A new type needs both backend and mobile work:
+
+1. Create a file in `server/src/challenges/` that exports three functions:
+   - `validate(challenge)` returns a list of error messages for an invalid challenge.
+   - `toPublic(challenge)` returns the fields the mobile app may see, without the answer.
+   - `grade(challenge, answer)` returns `true` or `false`.
+2. Register the new type name in the `types` object in `server/src/challenges/index.js`.
+3. Update the mobile challenge screen so it can display the new type and submit an answer for it.
+4. Add tests and run `npm run validate:content`.
+
 ---
 
 # 12. RPG and Gamification System
@@ -1298,7 +1589,7 @@ Run:
 npm run validate:content
 ```
 
-This validates the structure of the learning realms, lessons, and challenges.
+This validates the structure of the learning realms, lessons, and challenges, and lists every lesson with its challenge count. See [11.4 Adding New Lessons and Realms](#114-adding-new-lessons-and-realms) for the full set of rules.
 
 ## 18.2 Java Output Verification
 
@@ -1307,6 +1598,8 @@ The backend also provides a Java output verification script:
 ```bash
 npm run verify:java
 ```
+
+This script runs the Java code examples in the lessons and checks that the output shown under each code section, and the accepted answers of each `predict_output` challenge, match what Java actually prints. It requires a JDK (11 or newer) on the PATH.
 
 ## 18.3 Mobile Type Checking
 

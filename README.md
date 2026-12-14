@@ -8,6 +8,13 @@ A gamified mobile learning application that transforms programming education int
 
 **React Native · Expo · TypeScript · Redux Toolkit · Node.js · Express · MongoDB**
 
+
+### 📱 Download the App
+
+[Install Tech Quest RPG (Android APK)](https://expo.dev/accounts/malindujayasinghe/projects/tech-quest-rpg/builds/bc0d1649-51ee-42b5-b7ac-59d609806871)
+
+Open the link on your Android phone, download the APK and install it.
+
 ---
 
 ## Table of Contents

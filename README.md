@@ -182,7 +182,7 @@ style="margin-bottom: 30px;" />
 
 ### 3.9 Achievements
 
-<img src="readme-assets/acheivements-screen.png"
+<img src="readme-assets/achievements-screen.png"
 alt="Tech Quest RPG Achievements"
 width="300"
 style="margin-bottom: 30px;" />

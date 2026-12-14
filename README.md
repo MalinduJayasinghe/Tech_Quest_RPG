@@ -1343,23 +1343,23 @@ NODE_ENV=development
 
 PORT=5000
 
-MONGODB_URI=mongodb+srv://techquest:qwerty1234@rpgcluster.conv3ox.mongodb.net/
+MONGODB_URI=
 
-JWT_SECRET=5bffac5204e363b3ccaa48af638e9ccef8cf20d191325eda79ab1a44a15aa405
+JWT_SECRET=
 
 JWT_EXPIRES_IN=7d
 
 AUTH_RATE_LIMIT_MAX=20
 
-SMTP_HOST=smtp-relay.brevo.com
+SMTP_HOST=
 
-SMTP_PORT=2525
+SMTP_PORT=
 
-SMTP_USER=c7cc64001@smtp-brevo.com
+SMTP_USER=
 
-SMTP_PASS=xsmtpsib-75529819a45c9a898ba7300730136a3ced4874a0286b9a67700c01eb2757721b-HaoD62vaBnUIx0w9
+SMTP_PASS=
 
-MAIL_FROM=Tech Quest RPG<jayasinghemalindu3@gmail.com>
+MAIL_FROM=
 ```
 
 
